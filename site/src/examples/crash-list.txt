@@ -1,0 +1,10 @@
+
+  salvage crash list  Wreck: 4 crashes in 2 groups
+
+  f3dc4c8ec224   3×  Crash  2026-11-07 00:54:00 UTC to 2026-11-07 00:54:57 UTC
+         UnrealEditor-Wreck!CountPlanks(FHull*)
+         UnrealEditor-Wreck!TBaseFunctorDelegateInstance<void (), FDefaultDelegateUserPolicy, $_1>::ExecuteIfSafe() const
+
+  c13d1354f736   1×  Assert  2026-11-07 00:55:19 UTC
+         UnrealEditor-Wreck!FailCheck()
+         UnrealEditor-Wreck!TBaseFunctorDelegateInstance<void (), FDefaultDelegateUserPolicy, $_2>::ExecuteIfSafe() const
