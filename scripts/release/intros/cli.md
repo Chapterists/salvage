@@ -1,4 +1,4 @@
-Salvage is Chapterists' open-source toolbox: the tools we use to make our stories. This release is the `salvage` command, for Unreal Engine work on macOS, Windows and Linux. It has seven jobs:
+Salvage is Chapterists' open-source toolbox: the tools we use to make our stories. This release is the `salvage` command, for Unreal Engine work on macOS, Windows and Linux. It has eight jobs:
 
 - `salvage doctor` checks a machine for the things that make Unreal slow or broken, and says how to fix each one. It runs 12 checks on a Mac and 6 on Windows and Linux.
 - `salvage xcode` judges every installed Xcode against your engine and Epic's own guidance, checks its Metal tools, and shows how to pin the right one per build. It never runs sudo or changes xcode-select, and leaves installing Xcode to [xcodes](https://github.com/XcodesOrg/xcodes).
@@ -7,6 +7,7 @@ Salvage is Chapterists' open-source toolbox: the tools we use to make our storie
 - `salvage refit` finds out why a Windows-only plugin won't work on a Mac, lets Mac through its allow lists, rebuilds it, and checks the build really made Mac binaries. Porting code is still up to you.
 - `salvage lldb` makes Xcode and LLDB show Unreal types such as `FString`, `TArray` and `TMap` as values instead of raw memory.
 - `salvage clangd` sets up clangd for a project's C++, so VS Code or Neovim can complete and check Unreal code without Xcode's indexer.
+- `salvage crash` symbolicates Unreal crashes on a Mac, offline: it finds the right dSYM or binary for every frame by UUID, says plainly which ones have no symbols and why, and groups repeat crashes by signature. Nothing is uploaded.
 
 Run `salvage <job> --help` for the details of each, and see the [README](https://github.com/Chapterists/salvage#readme) for what each one changes and how to undo it.
 

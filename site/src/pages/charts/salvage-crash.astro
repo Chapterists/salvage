@@ -1,0 +1,270 @@
+---
+import Page from "../../layouts/Page.astro";
+import Terminal from "../../components/Terminal.astro";
+import GetSalvage from "../../components/GetSalvage.astro";
+import output from "../../examples/crash.txt?raw";
+import listOutput from "../../examples/crash-list.txt?raw";
+
+const SOUNDING =
+  "https://github.com/Chapterists/salvage/blob/main/docs/soundings/crash-symbolication-m4.md";
+const SENTRY = "https://sentry.io";
+const BUGSPLAT = "https://www.bugsplat.com";
+const captured =
+  "Real output on an Apple M4 Mac with Unreal Engine 5.8.4, from a scratch C++ project crashed on purpose. Trimmed where it says …, with paths shortened.";
+
+// What the Symbols list says for each image, from crates/salvage/src/crash/symbols.rs.
+const statuses: [string, string, string][] = [
+  ["✓", "dSYM", "A dSYM with the same UUID. Functions, files and lines."],
+  ["✓", "binary", "The binary itself, same UUID. Functions, plus files and lines when the build's object files are still there."],
+  ["✓", "Unreal symbols", "A .udebugsymbols file next to the binary, read with the engine's UnrealAtoS."],
+  ["·", "macOS library, from this Mac's shared cache", "The crash came from this same macOS build, so this Mac's copy of the library matches."],
+  ["·", "macOS library from another macOS build", "This Mac's copy won't match, so the frame keeps whatever name the report gives."],
+  ["!", "no match: … from a different build", "A file with this name exists, but its UUID isn't the crash's. Salvage shows its path and UUID and doesn't use it."],
+  ["!", "no dSYM or binary with this UUID on this machine", "Nothing found. The frame stays an address."],
+  ["!", "the report gives no UUID for it", "Nothing to match on."],
+];
+---
+<Page
+  title="Read an Unreal crash on a Mac"
+  compact
+  description="How to use salvage crash to symbolicate Unreal Engine crashes on a Mac, offline: match every image to its dSYM or binary by UUID, get function, file and line from atos, and group repeat crashes by signature. Nothing is uploaded."
+  dek="Unreal's crash report on a Mac often leaves out the frames you need, and marks the wrong thread as the one that crashed. salvage crash reads the report on your own machine, finds the right symbols by UUID, and groups repeat crashes. Nothing is uploaded."
+>
+  <div class="prose wide">
+    <h2>The problem</h2>
+    <p>
+      When Unreal crashes on a Mac, it writes a crash folder to the project's <code>Saved/Crashes</code>, and macOS
+      may write its own report to <code>~/Library/Logs/DiagnosticReports</code>. Neither is easy to read, and on Unreal
+      Engine 5.8.4 the crash folder has two gaps:
+    </p>
+    <ul>
+      <li>
+        <strong>The wrong thread.</strong> The folder's text report (<code>minidump.dmp</code>, which on a Mac is
+        Apple's text crash format, not a minidump) marks Unreal's own crash-handling thread as the one that crashed.
+        The thread that really crashed is in there, unmarked.
+      </li>
+      <li>
+        <strong>Missing frames.</strong> The symbolized call stack in <code>CrashContext.runtime-xml</code> drops the
+        frames it couldn't name, and those are often your game's own. They survive only in the portable call stack,
+        as <code class="long">Unknown 0x0000000000000000 + cea859a8</code>: no module, and only the low 32 bits of the address.
+      </li>
+    </ul>
+    <p>
+      Getting function, file and line back means finding the exact build of every binary in the crash, by UUID, and
+      asking <code>atos</code> about each address. Hosted crash services do that for teams. On one machine, with no
+      server, it's done by hand.
+    </p>
+
+    <h2>What you need</h2>
+    <ul>
+      <li>
+        <strong>A Mac, and the crash.</strong> <code>salvage crash</code> uses Apple's <code>atos</code>, <code>dwarfdump</code> and Spotlight, so run it on a Mac, ideally the one that crashed.
+      </li>
+      <li>
+        <strong>The symbols of the build that crashed.</strong> Its dSYMs, or its binaries if they haven't been
+        rebuilt since. A local build usually has what it needs: <code>atos</code> can get files and lines from a
+        binary's debug map while the object files are still in the project's <code>Intermediate</code> folder.
+      </li>
+      <li><strong>The <code>salvage</code> command.</strong> See <a href="#get-salvage">Get it</a> below.</li>
+    </ul>
+
+    <h2>1. Read a crash</h2>
+    <p>Run it in the project's folder for the project's newest crash, or give it the crash:</p>
+    <pre><code>salvage crash                                   # the newest crash of the project in this folder
+salvage crash ~/Projects/MyGame                 # that project's newest crash
+salvage crash "Saved/Crashes/CrashReport-UE-MyGame-pid-123-…"
+salvage crash ~/Library/Logs/DiagnosticReports/MyGame-2026-01-01-120000.ips
+salvage crash MyGame.crash</code></pre>
+    <p>
+      It reads an Unreal crash folder, a macOS <code>.ips</code> report or a <code>.crash</code> file. A project
+      means its newest crash, from any of the places they land:
+    </p>
+    <ul>
+      <li>the project's own <code>Saved/Crashes</code>;</li>
+      <li>
+        the engine's <code>Saved/Crashes</code> folders under <code class="long">~/Library/Application Support/Epic/UnrealEngine</code>, for crash folders named after the project or whose game name is the project's;
+      </li>
+      <li>
+        <code>.ips</code> reports in <code>~/Library/Logs/DiagnosticReports</code> whose name starts with the project's name, or that mention the project's folder.
+      </li>
+    </ul>
+    <p>If there are none, it says so.</p>
+
+    <Terminal command="salvage crash" output={output} caption={captured} />
+    <p>From the top:</p>
+    <ul>
+      <li>
+        <strong>What crashed:</strong> the process, the crash type and error message Unreal recorded (or the
+        exception, for a macOS report), and the time, in UTC.
+      </li>
+      <li><strong>The signature</strong>, which groups repeat crashes. More on that below.</li>
+      <li>
+        <strong>The crashed thread</strong>, with function, file and line for each frame where the symbols have them,
+        and the module. Frame 0 here is <code>CountPlanks(FHull*)</code> at <code>Wreck.cpp:15</code>, the exact line
+        of the null dereference. Unreal's own call stack for this crash started at <code>FConsoleCommand::Execute</code>, frame 2: it had dropped both of the game's frames.
+      </li>
+      <li>
+        <strong>Symbols:</strong> for every image the shown frames use, what was found for it, or why nothing was.
+      </li>
+      <li><strong>A last line</strong> saying nothing was uploaded.</li>
+    </ul>
+    <p>
+      For Unreal's crash folders, Salvage takes the crashing thread from the portable call stack, so it's the thread
+      that really crashed. Each truncated <code>Unknown</code> address is rebuilt from the one image whose address
+      range holds it. When one of your game's dylibs and a macOS framework both fit, it picks the game's; when two of
+      your own fit, it doesn't guess.
+    </p>
+    <p>
+      <code>--all-threads</code> shows every thread, not just the one that crashed. On a real crash from this project,
+      370 of 377 frames got names.
+    </p>
+
+    <h2>How it finds the symbols</h2>
+    <p>
+      Every binary has a UUID, and a crash report lists the UUID of every image that was loaded. Symbols from any
+      other build give wrong answers, so Salvage only uses a file whose UUID matches, checked with <code>dwarfdump --uuid</code>. For each image the shown frames use, it looks, in this order:
+    </p>
+    <ol>
+      <li>in Spotlight's index of dSYMs, which knows them by UUID (<code>com_apple_xcode_dsym_uuids</code>);</li>
+      <li>at the path in the report, and at that path with <code>.dSYM</code> added;</li>
+      <li>
+        under the project the crash came from (any folder above the report's images that holds a <code>.uproject</code>), and under any folders you give with <code>--symbols</code>;
+      </li>
+      <li>
+        for <code>.ips</code> reports, where macOS hides part of the path (<code>/private/tmp/*/Game</code>), under the part it kept.
+      </li>
+    </ol>
+    <p>
+      dSYMs win over binaries, because they carry files and lines. If a matching binary has an Unreal <code>.udebugsymbols</code> file next to it, Salvage asks the engine's UnrealAtoS instead. Otherwise it runs <code>atos</code> once per image, looking up each return address one byte back so the line is the call, not
+      the line after it.
+    </p>
+    <p>
+      macOS's own libraries are read from this Mac's shared cache, but only when the crash came from the same macOS
+      build. From another macOS build, they keep the names the report gives.
+    </p>
+
+    <h3>What the Symbols list says</h3>
+    <div class="table-scroll">
+      <table class="grid">
+        <thead><tr><th scope="col"></th><th scope="col">It says</th><th scope="col">Means</th></tr></thead>
+        <tbody>
+          {statuses.map(([mark, says, means]) => <tr><td class="mark">{mark}</td><td><strong>{says}</strong></td><td>{means}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The different-build case is the one to watch. After a one-line change and a rebuild, reading the old crash
+      gave this, instead of wrong lines:
+    </p>
+    <pre><code>    ! libUnrealEditor-Wreck.dylib  no match: …/Wreck/Binaries/Mac/libUnrealEditor-Wreck.dylib from a different build (UUID C2C742D0-FFA8-3433-A7FA-3335D1F62885)</code></pre>
+    <p>
+      Epic's binary build of the engine ships without dSYMs, so engine frames get function names from the binaries
+      but no files or lines. Keep the dSYMs, or the binaries, of every build you hand to someone else: once they're
+      gone, nothing can name that build's frames.
+    </p>
+    <p>A macOS report from a plain C program, with the path redacted, came out like this:</p>
+    <pre><code>  Crashed thread
+    0  count_planks  sinker.c:6  sinker
+    1  sink  sinker.c:10  sinker
+    2  main  sinker.c:15  sinker
+    3  start  dyld</code></pre>
+
+    <h2>2. Group repeat crashes</h2>
+    <p>
+      Each crash gets a signature: the top frames of the crashing thread that are in your own modules, not the
+      engine's or the system's. It skips the engine's assert and crash plumbing, such as <code>FDebug::</code>, <code>RaiseException</code> and <code>CheckVerifyFailed</code>, so a failed <code>check()</code> is signed by the function that failed it. If none of the crashing thread is yours, the signature is its top frames that
+      aren't plumbing. Frames without a name sign by their offset in their image, such as <code>UnrealEditor-Wreck!+0x59a8</code>.
+    </p>
+    <p>
+      The signature is 3 frames by default; <code>--frames</code> changes that. The 12-character id in front of it
+      stays the same for the same frames, from run to run.
+    </p>
+    <Terminal command="salvage crash list" output={listOutput} caption="Real output on the same Mac, after three null dereferences and one failed check()." />
+    <p>
+      <code>salvage crash list</code> reads every crash of the project in the current folder, or of the project you
+      give it, from the places above. It groups them by signature, biggest group first, with the count, the crash
+      types, and the first and last dates. Under each group it prints the command to read its latest crash.
+    </p>
+    <p>
+      Because unnamed frames sign by offset, a crash from a build whose symbols are gone groups apart from the same
+      crash with symbols.
+    </p>
+
+    <h2>What it isn't</h2>
+    <p>
+      <code>salvage crash</code> is for one machine, with no server. Unreal's CrashReportClient collects the crash
+      folder and sends it to a crash-reporting server, Epic's or one you set up. Hosted services such
+      as <a href={SENTRY}>Sentry</a> and <a href={BUGSPLAT}>BugSplat</a> receive those reports and symbolicate them for
+      a team. If you need crashes from players' machines, that's what they're for.
+    </p>
+
+    <h2>For scripts</h2>
+    <p>
+      <code>salvage crash --json</code> prints the same report as JSON: every frame with its address, function, file,
+      line and where the name came from (<code>atos</code>, <code>unreal-atos</code> or the report), every image with
+      its UUID and what was found for it, and the signature. <code>salvage crash list --json</code> prints the groups,
+      with the reports in each, and any reports it couldn't read. Both always have <code>"uploaded": false</code>.
+    </p>
+
+    <h2>What it changes</h2>
+    <p>
+      Nothing. It reads crash reports and symbols on this machine, and runs <code>atos</code>, <code>dwarfdump</code>, <code>mdfind</code> and <code>sw_vers</code> to look things up. <strong>Nothing is uploaded.</strong>
+    </p>
+
+    <h2>Where it's been tried</h2>
+    <ul>
+      <li>
+        On an Apple M4 Mac with Unreal Engine 5.8.4: a scratch C++ project crashed on purpose with a null dereference
+        and a failed <code>check()</code>, run with <code>-game</code>, and a plain C program's <code>.ips</code> report.
+        That's the output above. The <a href={SOUNDING}>sounding</a> has the details.
+      </li>
+      <li>
+        Not tried yet: ensures (the one tried wrote no crash folder while the game kept running), packaged games,
+        and UnrealAtoS, since no <code>.udebugsymbols</code> files existed on that Mac.
+      </li>
+    </ul>
+    <p>
+      If it gets a crash of yours wrong, an <a href="https://github.com/Chapterists/salvage/issues">issue</a> with what it
+      printed would help. Take out any paths you'd rather keep to yourself first.
+    </p>
+
+    <GetSalvage />
+  </div>
+</Page>
+<style>
+  .table-scroll {
+    overflow-x: auto;
+    margin-block: var(--s-5);
+  }
+  .grid {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-size: var(--step--1);
+  }
+  .grid th,
+  .grid td {
+    text-align: left;
+    padding: var(--s-3) var(--s-4) var(--s-3) 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+  .grid thead th {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    border-bottom: 2px solid var(--text);
+  }
+  .grid .mark {
+    font-family: var(--font-mono);
+    width: 2ch;
+  }
+  /* Keep flags such as --all-threads whole instead of breaking at the hyphens. */
+  .prose :not(pre) > code {
+    white-space: nowrap;
+  }
+  /* Except paths and addresses too long for a phone. */
+  .prose :not(pre) > code.long {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+</style>

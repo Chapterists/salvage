@@ -1,0 +1,19 @@
+
+  salvage crash  CrashReport-UE-Wreck-pid-73399-… (Unreal crash folder)
+  UnrealEditor · Crash: Caught signal · 2026-11-07 00:54:29 UTC
+  Signature f3dc4c8ec224  UnrealEditor-Wreck!CountPlanks(FHull*)  ←  UnrealEditor-Wreck!TBaseFunctorDelegateInstance<void (), FDefaultDelegateUserPolicy, $_1>::ExecuteIfSafe() const
+
+  Crashed thread
+    0  CountPlanks(FHull*)  Wreck.cpp:15  UnrealEditor-Wreck
+    1  TBaseFunctorDelegateInstance<void (), FDefaultDelegateUserPolicy, $_1>::ExecuteIfSafe() const  DelegateInstancesImpl.h:804  UnrealEditor-Wreck
+    2  FConsoleCommand::Execute(TArray<FString, TSizedDefaultAllocator<32>> const&, UWorld*, FOutputDevice&)  UnrealEditor-Core
+    …
+   12  -[FCocoaGameThread main]  UnrealEditor-Core
+   13  __NSThread__start__  Foundation
+   14  _pthread_start  libsystem_pthread.dylib
+
+  Symbols
+    ✓ libUnrealEditor-Core.dylib  binary …/UE_5.8/Engine/Binaries/Mac/libUnrealEditor-Core.dylib
+    ✓ libUnrealEditor-Wreck.dylib  binary …/Wreck/Binaries/Mac/libUnrealEditor-Wreck.dylib
+    · Foundation  macOS library, from this Mac's shared cache (same macOS build)
+    …

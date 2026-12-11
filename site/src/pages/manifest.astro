@@ -124,6 +124,25 @@ const tools: Tool[] = [
         ],
       },
       {
+        name: "salvage crash",
+        workstream: "Unreal on Mac",
+        what: "Symbolicates Unreal crashes on a Mac, offline: an Unreal crash folder, a macOS .ips report, a .crash file, or a project's newest crash. Matches every image to a dSYM or binary by UUID, runs atos for function, file and line, and says which images have no symbols and why. It works around two gaps in Unreal's Mac crash report: the wrong thread marked as crashed, and the game's own frames dropped from the symbolized call stack. salvage crash list groups a project's crashes by a signature from their top frames in your own code, with counts and dates.",
+        changes: "Nothing. It reads crash reports and symbols on this machine, and uploads nothing.",
+        chart: { href: "/charts/salvage-crash/", title: "Read an Unreal crash on a Mac" },
+        others: [
+          {
+            name: "Sentry",
+            href: "https://sentry.io",
+            note: "hosted crash reporting and symbolication for a team",
+          },
+          {
+            name: "BugSplat",
+            href: "https://www.bugsplat.com",
+            note: "the same, as another hosted service",
+          },
+        ],
+      },
+      {
         name: "salvage clangd",
         workstream: "Unreal on Mac",
         what: "Sets up clangd for a project's C++ so VS Code or Neovim can complete, navigate and check Unreal code without Xcode's indexer. It runs UnrealBuildTool to write the compile database and adds a .clangd tuned for Unreal. --refresh skips UnrealBuildTool when nothing that shapes the database has changed. Tried on macOS with Epic's C++ templates; Windows and Linux are unit-tested only, and it hasn't been tried on a large project yet.",
@@ -148,7 +167,7 @@ const tools: Tool[] = [
 ---
 <Page
   title="Manifest"
-  dek="Everything in the toolbox: what each tool does, where it runs, and what it changes. One tool so far, the salvage command, with seven jobs. It has no release yet."
+  dek="Everything in the toolbox: what each tool does, where it runs, and what it changes. One tool so far, the salvage command, with eight jobs. It has no release yet."
 >
   <ol class="manifest">
     {tools.map((t) => (
