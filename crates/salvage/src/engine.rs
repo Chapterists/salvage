@@ -15,8 +15,14 @@ pub struct Engine {
     /// The folder that contains `Engine/`.
     pub root: PathBuf,
     pub version: Option<Version>,
-    /// True for Launcher (installed) builds, false for source builds.
+    /// True for installed builds (`Engine/Build/InstalledBuild.txt`): the
+    /// Launcher's, or one made from source with BuildGraph. False for source
+    /// builds used in place.
     pub installed_build: bool,
+    /// True when the engine records the commit it was built from
+    /// (`Engine/Build/SourceCommit.txt`), as an installed build made from
+    /// source does.
+    pub source_commit: bool,
     pub found_by: FoundBy,
 }
 
@@ -73,16 +79,28 @@ impl Engine {
             .and_then(|text| crate::jsonc::parse(&text).ok())
             .and_then(|json| build_version(&json));
         let installed_build = root.join("Engine/Build/InstalledBuild.txt").is_file();
+        let source_commit = root.join("Engine/Build/SourceCommit.txt").is_file();
         Ok(Engine {
             root,
             version,
             installed_build,
+            source_commit,
             found_by,
         })
     }
 
     pub fn dir(&self) -> PathBuf {
         self.root.join("Engine")
+    }
+
+    /// What kind of build this is, in words: "Launcher build", "installed
+    /// build" (made from source) or "source build".
+    pub fn kind(&self) -> &'static str {
+        match (self.installed_build, self.source_commit) {
+            (true, false) => "Launcher build",
+            (true, true) => "installed build",
+            (false, _) => "source build",
+        }
     }
 
     pub fn label(&self) -> String {
@@ -276,6 +294,7 @@ mod tests {
         let engine = Engine::open(&root, FoundBy::Flag).unwrap();
         assert_eq!(engine.version.as_ref().unwrap().to_string(), "9.9.1");
         assert!(engine.installed_build);
+        assert_eq!(engine.kind(), "Launcher build");
         assert_eq!(
             Engine::open(&root.join("Engine"), FoundBy::Flag)
                 .unwrap()
@@ -283,6 +302,20 @@ mod tests {
             root
         );
         assert!(Engine::open(dir.path(), FoundBy::Flag).is_err());
+    }
+
+    #[test]
+    fn names_the_kind_of_build() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = fake_engine(&dir.path().join("UE_9.9"), (9, 9, 0));
+        let build = root.join("Engine/Build");
+        std::fs::write(build.join("SourceCommit.txt"), "fixture\n").unwrap();
+        let engine = Engine::open(&root, FoundBy::Flag).unwrap();
+        assert!(engine.source_commit);
+        assert_eq!(engine.kind(), "installed build");
+        std::fs::remove_file(build.join("InstalledBuild.txt")).unwrap();
+        let engine = Engine::open(&root, FoundBy::Flag).unwrap();
+        assert_eq!(engine.kind(), "source build");
     }
 
     #[test]
