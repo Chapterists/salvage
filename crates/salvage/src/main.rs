@@ -54,7 +54,8 @@ enum Command {
     /// non-zero if anything fails.
     Doctor {
         /// Unreal Engine install to check against (the folder containing Engine/).
-        /// Found automatically when omitted.
+        /// Found automatically on macOS and Windows when omitted; on Linux,
+        /// pass it unless the project names a registered source build.
         #[arg(long, env = "SALVAGE_ENGINE", value_name = "PATH")]
         engine: Option<PathBuf>,
 
@@ -302,6 +303,7 @@ enum RefitCommand {
     /// Runs RunUAT BuildPlugin -TargetPlatforms=Mac into a package folder and
     /// checks that every module came out as a Mac binary: a plugin whose
     /// allow lists leave Mac out "builds" without compiling anything.
+    /// Runs on macOS only.
     Build {
         /// The plugin: its folder or its .uplugin.
         plugin: PathBuf,
@@ -890,8 +892,11 @@ fn run_clangd(args: ClangdArgs) -> ExitCode {
         if status.success() {
             Ok(())
         } else {
+            let hint = clangd::ubt_exit_hint(status.code())
+                .map(|h| format!("\n{h}"))
+                .unwrap_or_default();
             Err(format!(
-                "UnrealBuildTool failed ({status}). The command was:\n  {}",
+                "UnrealBuildTool failed ({status}).{hint}\nThe command was:\n  {}",
                 command.display()
             ))
         }
@@ -1305,6 +1310,11 @@ fn refit_build(
     engine: Option<PathBuf>,
     json: bool,
 ) -> ExitCode {
+    if SystemProbe.os() != salvage::probe::Os::Macos {
+        return usage_error(
+            "salvage refit build is for macOS: BuildPlugin builds for the machine it runs on, so it can't make Mac binaries here. scan, patch and check work anywhere.",
+        );
+    }
     let file = match plugin_file(&plugin) {
         Ok(file) => file,
         Err(error) => return usage_error(&error),

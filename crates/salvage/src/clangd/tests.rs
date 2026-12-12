@@ -362,3 +362,11 @@ fn a_failed_build_tool_run_is_reported() {
     let silent = setup(&project, &engine, &request("HarborEditor"), &mut |_| Ok(())).unwrap_err();
     assert!(silent.contains("didn't write"), "{silent}");
 }
+
+#[test]
+fn hints_at_a_conflicting_unreal_build_tool() {
+    let hint = ubt_exit_hint(Some(UBT_CONFLICTING_INSTANCE)).unwrap();
+    assert!(hint.contains("Another UnrealBuildTool is running"));
+    assert_eq!(ubt_exit_hint(Some(1)), None);
+    assert_eq!(ubt_exit_hint(None), None);
+}
