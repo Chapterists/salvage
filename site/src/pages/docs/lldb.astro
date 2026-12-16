@@ -1,0 +1,97 @@
+---
+import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
+import Terminal from "../../components/Terminal.astro";
+import install from "../../examples/lldb-install.txt?raw";
+import uninstall from "../../examples/lldb-uninstall.txt?raw";
+import before from "../../examples/lldb-before.txt?raw";
+import after from "../../examples/lldb-after.txt?raw";
+
+// The types salvage_unreal.py covers (crates/salvage/lldb/README.md).
+const covered = [
+  ["Strings and containers", ["FString", "FUtf8String", "FName", "FText", "TStringView", "TArray", "TArrayView", "TSparseArray", "TSet", "TMap", "TMultiMap"]],
+  ["Pointers", ["TSharedPtr", "TSharedRef", "TWeakPtr", "TUniquePtr", "TObjectPtr", "FSoftObjectPath", "TSoftObjectPtr", "TSoftClassPtr"]],
+  ["Other types", ["TOptional", "TVariant", "FGuid", "FGameplayTag"]],
+  ["Math", ["FVector", "FVector2D", "FVector4", "FRotator", "FQuat", "FTransform", "FIntPoint", "FIntVector", "FColor", "FLinearColor"]],
+] as const;
+const stand = "From the test fixture, which uses stand-in types with the same names and members as Unreal's.";
+---
+<Page
+  title="salvage lldb"
+  command
+  summary="Install LLDB formatters for Unreal types."
+  headTitle="LLDB formatters for Unreal Engine types – salvage lldb"
+  description="Install LLDB data formatters that show FString, TArray, TSharedPtr and other Unreal Engine types as values in Xcode and LLDB."
+>
+  <div class="section">
+    <h2>Usage</h2>
+    <pre><code>salvage lldb install
+salvage lldb uninstall</code></pre>
+
+    <h2>Description</h2>
+    <p>
+      <code>salvage lldb install</code> installs data formatters that show Unreal types such as <code>FString</code>, <code>TArray</code> and <code>TSharedPtr</code> as values in Xcode and LLDB. Restart Xcode or LLDB to load them.
+      Running <code>install</code> again updates the script if it has changed.
+    </p>
+
+    <h2>Example</h2>
+    <Terminal
+      prompt="(lldb)"
+      command="frame variable greeting ship_ptr text tag"
+      output={before}
+      marks={false}
+      caption={`Without formatters. ${stand}`}
+    />
+    <Terminal
+      prompt="(lldb)"
+      command="frame variable greeting ship_ptr text tag position shared_crate"
+      output={after}
+      marks={false}
+      caption={`With formatters. ${stand}`}
+    />
+
+    <h2>Installation</h2>
+    <Terminal command="salvage lldb install" output={install} />
+
+    <h2>Files</h2>
+    <dl class="terms">
+      <div><dt><code>~/Library/Application Support/Salvage/lldb/salvage_unreal.py</code></dt><dd>The formatter script.</dd></div>
+      <div><dt><code>~/.lldbinit</code></dt><dd>Gets a line that loads the script, with a comment above it.</dd></div>
+      <div><dt><code>~/.lldbinit-Xcode</code></dt><dd>Gets the same line, if the file exists. Xcode reads it instead of <code>~/.lldbinit</code>.</dd></div>
+    </dl>
+    <p>
+      Each init file is backed up before it changes, as <code>.lldbinit.salvage-backup-&lt;n&gt;</code>. Existing lines
+      are not modified. If an init file is a symlink, its target is edited.
+    </p>
+
+    <h2>Uninstall</h2>
+    <Terminal command="salvage lldb uninstall" output={uninstall} />
+    <p><code>uninstall</code> backs up each init file again, then removes the script and the added lines.</p>
+
+    <h2>Supported types</h2>
+    <dl class="terms">
+      {covered.map(([group, types]) => (
+        <div>
+          <dt>{group}</dt>
+          <dd>{types.map((t, i) => <><code>{t}</code>{i < types.length - 1 && " "}</>)}</dd>
+        </div>
+      ))}
+    </dl>
+    <p>
+      <code>TSet</code> and <code>TMap</code> support the sparse set that 5.8 uses by default. Builds that set <code>UE_USE_COMPACT_SET_AS_DEFAULT</code> show raw values.
+    </p>
+
+    <h2 id="epics-formatters-and-ours">Epic's formatters</h2>
+    <p>Unreal Engine includes its own LLDB formatters, under Epic's license, in <code>Engine/Extras/LLDBDataFormatters</code>. They cover <code>FString</code>, <code>FName</code>, <code>TArray</code>, <code>TMap</code>, <code>TSet</code>, <code>TWeakObjectPtr</code>, <code>TBitArray</code>, <code>TSparseArray</code> and <code>TChunkedArray</code>.</p>
+    <p>Both sets can be loaded together. <code>salvage lldb install</code> adds its line after existing lines, so Salvage's formatters take precedence for types both cover. Load Epic's for <code>TWeakObjectPtr</code>, <code>TBitArray</code> and <code>TChunkedArray</code>. <a href="/docs/doctor/"><code>salvage doctor</code></a> reports which formatters the init file loads.</p>
+
+    <h2>Implementation</h2>
+    <p>
+      The formatters are MIT-licensed and contain no code from the engine. They look up members by name and fall back
+      to LLDB's default display when a layout doesn't match, so an unsupported engine version shows raw values instead
+      of errors. CI tests each formatter on macOS against both the game and editor layouts of <code>FName</code>.
+    </p>
+
+    <SeeAlso current="lldb" />
+  </div>
+</Page>

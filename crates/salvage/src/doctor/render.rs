@@ -65,13 +65,6 @@ pub fn render_human(report: &Report, width: usize) -> String {
             )
         );
     }
-    let who = if os == Os::Macos {
-        "this Mac"
-    } else {
-        "this machine"
-    };
-    let _ = writeln!(out, "  Giving {who} the once-over.");
-
     let mac_only_hidden = os != Os::Macos;
     let visible =
         |c: &&Check| !(mac_only_hidden && c.status == Status::Skip && c.summary == "macOS only");
@@ -191,24 +184,23 @@ fn render_check(
 
 fn summary_line(report: &Report) -> String {
     let counts = report.counts();
-    let look = |n: usize| format!("{n} worth a look");
+    let count =
+        |n: usize, one: &str, many: &str| format!("{n} {}", if n == 1 { one } else { many });
+    let warnings = count(counts.warn, "warning", "warnings");
+    let passed = format!("{} passed", counts.pass);
     if counts.fail > 0 {
-        let mut parts = vec![paint(BAD, format!("{} to fix", counts.fail))];
+        let mut parts = vec![paint(BAD, count(counts.fail, "failure", "failures"))];
         if counts.warn > 0 {
-            parts.push(paint(WARN, look(counts.warn)));
+            parts.push(paint(WARN, warnings));
         }
-        parts.push(format!("{} shipshape", counts.pass));
+        parts.push(passed);
         return format!(
-            "{}. Start with the ✗ items; each one says how.",
+            "{}. Start with the ✗ items; each one says how to fix it.",
             parts.join(", ")
         );
     }
     if counts.warn > 0 {
-        return format!(
-            "Nothing broken: {}, {} shipshape.",
-            paint(WARN, look(counts.warn)),
-            counts.pass
-        );
+        return format!("No failures. {}, {passed}.", paint(WARN, warnings));
     }
-    paint(GOOD, format!("All {} checks pass. Shipshape.", counts.pass))
+    paint(GOOD, format!("All {} checks passed.", counts.pass))
 }

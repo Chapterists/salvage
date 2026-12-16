@@ -1,4 +1,4 @@
-  Draft  5.4 GB → 4.1 GB at peak   −1.3 GB
+  Memory  5.4 GB → 4.1 GB at peak   −1.3 GB
 
   Biggest changes
     LLM    Metal Textures      2 GB → 512 MB    −1.5 GB

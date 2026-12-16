@@ -28,7 +28,7 @@ Memory numbers move with almost everything. To make two runs comparable, keep th
 
 Which commands a memreport runs is set by `[MemReportCommands]` (and `[MemReportFullCommands]` for `-full`) in the engine's config. Soundings reads these sections when they're present:
 
-- `Mem FromReport`: process physical memory now and at peak. This is the draft.
+- `Mem FromReport`: process physical memory now and at peak. This is the total soundings judges a run by.
 - `rhi.DumpResourceMemory` and its `summary name=...` variants: GPU resources by system (Lumen, Nanite, Shadow, DistanceFields, GPUScene, VirtualTexture and so on).
 - `listtextures`: textures in memory.
 - `r.DumpRenderTargetPoolMemory`: the render target pool.
@@ -60,7 +60,7 @@ At 30 frames a second, that takes a memreport about 30 and 60 seconds in, then q
 ## Reading the results
 
 ```sh
-# One capture: the draft, how it sits on 8, 12 and 16 GB machines, and what's big
+# One capture: peak memory, how it sits on 8, 12 and 16 GB machines, and what's big
 salvage soundings Harbor-Mac-11.06-14.10.memreport
 
 # Two captures: what changed from the first to the second
@@ -76,9 +76,9 @@ salvage soundings run.memreport --require 8
 salvage soundings run.memreport --json
 ```
 
-The **draft** is the run's peak process memory (or its current memory if no peak is recorded). Soundings measures it against each target machine after keeping back a share for the OS and everything else, 25% by default. That share is a rule of thumb, not an Epic number: raise it if your players will have a browser open, lower it for a dedicated device.
+The run's **memory total** is its peak process memory (or its current memory if no peak is recorded). Soundings measures it against each target machine after keeping back a share for the OS and everything else, 25% by default. That share is a rule of thumb, not an Epic number: raise it if your players will have a browser open, lower it for a dedicated device.
 
-Pools are shown by view: headline totals, GPU systems, LLM tags, and object classes. Views overlap (a texture is an object, an RHI resource and a texture all at once), so compare pools within a view and don't add views together. Pools that take a large share of the draft are flagged with the setting that usually sizes them, such as `r.Streaming.PoolSize` for textures or `r.Nanite.Streaming.StreamingPoolSize` for Nanite.
+Pools are shown by view: headline totals, GPU systems, LLM tags, and object classes. Views overlap (a texture is an object, an RHI resource and a texture all at once), so compare pools within a view and don't add views together. Pools that take a large share of the total are flagged with the setting that usually sizes them, such as `r.Streaming.PoolSize` for textures or `r.Nanite.Streaming.StreamingPoolSize` for Nanite.
 
 ## Caveats
 

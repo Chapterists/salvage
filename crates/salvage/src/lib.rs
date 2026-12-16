@@ -1,5 +1,4 @@
-//! The `salvage` command: one of the tools in Salvage, Chapterists' open-source
-//! toolbox of the tools we use to make our stories.
+//! The `salvage` command: Unreal Engine tools for the Mac.
 //!
 //! Its subcommands check, measure and set up Unreal Engine work: `doctor`,
 //! `soundings`, `trim`, `lldb`, `clangd`, `refit`, `xcode` and `crash`. The binary is a thin layer over this crate.

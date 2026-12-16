@@ -1,0 +1,125 @@
+---
+import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
+import Terminal from "../../components/Terminal.astro";
+import one from "../../examples/soundings-memreport.txt?raw";
+import two from "../../examples/soundings-diff.txt?raw";
+import llm from "../../examples/soundings-llm.txt?raw";
+
+// The settings soundings suggests, matched on a pool's name.
+const knobs = [
+  ["Lumen", "sg.GlobalIlluminationQuality"],
+  ["Nanite", "r.Nanite.Streaming.StreamingPoolSize"],
+  ["Shadow", "r.Shadow.Virtual.MaxPhysicalPages"],
+  ["Virtual textures", "r.VT.PoolSizeScale"],
+  ["Distance fields", "r.GenerateMeshDistanceFields"],
+  ["Skin cache", "r.SkinCache.SceneMemoryLimitInMB"],
+  ["Render targets", "r.RenderTargetPoolMin"],
+  ["Textures", "r.Streaming.PoolSize"],
+];
+const sample = "Sample capture from the test fixtures.";
+---
+<Page
+  title="salvage soundings"
+  command
+  summary="Report memory use from a memreport or LLM CSV."
+  headTitle="Read Unreal memreport and LLM captures – salvage soundings"
+  description="Report where an Unreal Engine game's memory goes from a memreport or LLM CSV, compare two captures, and check the run against 8, 12 and 16 GB machines."
+>
+  <div class="section">
+    <h2>Usage</h2>
+    <pre><code>salvage soundings &lt;CAPTURE&gt; [&lt;CAPTURE&gt;] [--target &lt;GB&gt;]...
+                  [--headroom &lt;PERCENT&gt;] [--top &lt;N&gt;] [--require &lt;GB&gt;]
+                  [--json]</code></pre>
+
+    <h2>Description</h2>
+    <p>
+      <code>salvage soundings</code> reads a memory capture from an Unreal Engine game, reports where the memory goes,
+      and compares the run with 8, 12 and 16 GB machines. Given two captures of the same kind, it reports the
+      difference. It reads capture files only and does not change the game.
+    </p>
+    <p>Supported captures:</p>
+    <ul>
+      <li>
+        <strong>memreport</strong>, written by the <code>memreport</code> console command: process memory, GPU
+        resources by system, textures, render targets and the largest object classes.
+      </li>
+      <li>
+        <strong>LLM CSV</strong>, written with <code>-llmcsv</code>: memory per LLM tag over the run, with peaks. <code>LLM_*.csv</code> and <code>LLMPlatform_*.csv</code> are both supported.
+      </li>
+    </ul>
+    <p>
+      Shipping builds write neither. See <a href="https://github.com/Chapterists/salvage/blob/main/docs/benchmark-recipe.md">Capturing memory runs</a>.
+    </p>
+
+    <h2>Options</h2>
+    <dl class="terms">
+      <div><dt><code>--target &lt;GB&gt;</code></dt><dd>Machine size to compare against. Repeatable. Default: 8, 12 and 16.</dd></div>
+      <div><dt><code>--headroom &lt;PERCENT&gt;</code></dt><dd>Share of each machine reserved for the OS and other apps. Default: 25.</dd></div>
+      <div><dt><code>--top &lt;N&gt;</code></dt><dd>Rows per section. Default: 10.</dd></div>
+      <div><dt><code>--require &lt;GB&gt;</code></dt><dd>Exit with 1 unless the capture (the second, when there are two) fits a machine of this size.</dd></div>
+      <div><dt><code>--json</code></dt><dd>Print JSON instead of text.</dd></div>
+      <div><dt><code>--color &lt;WHEN&gt;</code></dt><dd><code>auto</code>, <code>always</code> or <code>never</code>.</dd></div>
+    </dl>
+
+    <h2>Examples</h2>
+    <h3>One capture</h3>
+    <Terminal command="salvage soundings harbor-before.memreport" output={one} caption={sample} />
+    <dl class="terms">
+      <div><dt>Memory</dt><dd>Peak process memory, or memory at capture time when the capture has no peak. For an LLM CSV, the peak of the total column.</dd></div>
+      <div><dt>Against smaller machines</dt><dd>Each machine size minus the headroom, compared with the run's memory. An 8 GB machine with 25% headroom has a 6 GB budget.</dd></div>
+      <div><dt>Pools</dt><dd>Grouped by view: headline totals, GPU resources by system, LLM tags and object classes. Views overlap, so compare pools within a view only. Percentages are shares of the total.</dd></div>
+      <div><dt>Large pools</dt><dd>GPU systems and LLM tags of 1 GB or more, or 15% of the total or more, with the setting that usually sizes them.</dd></div>
+    </dl>
+    <p>Suggested settings, matched on the pool name:</p>
+    <table>
+      <thead><tr><th scope="col">Pool</th><th scope="col">Setting</th></tr></thead>
+      <tbody>
+        {knobs.map(([pool, setting]) => (
+          <tr><td>{pool}</td><td><code>{setting}</code></td></tr>
+        ))}
+      </tbody>
+    </table>
+
+    <h3>Two captures</h3>
+    <Terminal
+      command="salvage soundings harbor-before.memreport harbor-after.memreport"
+      output={two}
+      caption="Sample captures from the test fixtures. The difference is invented to show the layout."
+    />
+    <p>
+      Changes are sorted by size. A pool present in only one capture shows as <code>new</code> or <code>gone</code>.
+      A memreport cannot be compared with an LLM CSV.
+    </p>
+
+    <h3>LLM CSV</h3>
+    <Terminal command="salvage soundings --top 6 LLM_harbor.csv" output={llm} caption={sample} />
+    <p>
+      An <code>LLM_*.csv</code> counts only tracked memory. The <code>LLMPlatform_*.csv</code> from the same run also
+      counts untracked memory, so its total is higher and closer to the process total.
+    </p>
+
+    <h2>Continuous integration</h2>
+    <p>To fail a build when a test run no longer fits an 8 GB machine:</p>
+    <pre><code>salvage soundings Saved/Profiling/MemReports/run.memreport --require 8</code></pre>
+
+    <h2>Exit status</h2>
+    <dl class="terms">
+      <div><dt><code>0</code></dt><dd>The run fits, or no <code>--require</code> was given.</dd></div>
+      <div><dt><code>1</code></dt><dd>The run does not fit the <code>--require</code> size.</dd></div>
+      <div><dt><code>2</code></dt><dd>A capture could not be read or has no process memory total.</dd></div>
+    </dl>
+
+    <h2>JSON output</h2>
+    <p>
+      For one capture, <code>--json</code> prints the parsed capture with <code>draft</code>, <code>targets</code> and <code>oversized</code>. For two, it prints <code>before</code>, <code>after</code>, <code>changes</code> and <code>draft_delta</code>. Sizes are in bytes. <code>schema</code> is the format version.
+    </p>
+
+    <SeeAlso current="soundings">
+      <ul>
+        <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/memory-insights-in-unreal-engine">Memory Insights</a>, for allocation-level detail with call stacks. Requires <code>-trace=default,memory</code> at launch.</li>
+        <li><a href="https://github.com/cignoir/memreport-insights">memreport-insights</a>, for interactive memreport charts in a browser.</li>
+      </ul>
+    </SeeAlso>
+  </div>
+</Page>

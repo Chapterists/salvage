@@ -66,7 +66,7 @@ pub fn parse(path: &Path, text: &str) -> Result<Sounding, String> {
         _ => false,
     };
     if address_space {
-        labels.push("Total is address space here, so the draft uses TrackedTotal".to_string());
+        labels.push("Total is address space here, so the total uses TrackedTotal".to_string());
         if !platform {
             labels.push(
                 "for the whole process, read the LLMPlatform CSV from the same run".to_string(),

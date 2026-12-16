@@ -1,53 +1,47 @@
 ---
-import Mark from "./Mark.astro";
-import Waterline from "./Waterline.astro";
 const repo = "https://github.com/Chapterists/salvage";
 ---
-<Waterline above="var(--ground)" below="var(--deep-sea)" shape="roll" stripe="var(--antifouling)" />
 <footer class="site-footer">
-  <div class="wrap grid">
-    <div class="maker">
-      <Mark class="foot-mark" />
-      <p>Salvage is made by <a href="https://chapterists.com">Chapterists</a>.</p>
-    </div>
+  <div class="wrap">
+    <a class="sign" href="https://chapterists.com" aria-label="From the desk of Chapterists"></a>
     <ul class="links">
       <li><a href={repo}>Source on GitHub</a></li>
+      <li><a href={`${repo}/issues`}>Issues</a></li>
+      <li><a href={`${repo}/blob/main/CONTRIBUTING.md`}>Contributing</a></li>
       <li><a href={`${repo}/blob/main/SECURITY.md`}>Report a security problem</a></li>
       <li><a href={`${repo}/blob/main/LICENSE`}>MIT license</a></li>
     </ul>
     <p class="fine">
-      Copyright (c) 2026 Chapterists. Unreal and Unreal Engine are trademarks or registered trademarks of
-      Epic Games, Inc. in the United States and elsewhere. Salvage is not affiliated with or endorsed by Epic Games.
+      Unreal and Unreal Engine are trademarks or registered trademarks of Epic Games, Inc. in the United States and
+      elsewhere. Salvage is not affiliated with or endorsed by Epic Games. Apple, Mac, macOS and Xcode are trademarks
+      of Apple Inc.
     </p>
   </div>
 </footer>
 <style>
   .site-footer {
-    background: var(--deep-sea);
-    color: var(--steel);
-    padding-block: var(--s-6) var(--s-8);
-    font-size: var(--step--1);
+    border-top: 1px solid var(--rule);
+    padding-block: 3rem 3rem;
+    font-size: 0.875rem;
+    color: var(--fg-2);
+    text-align: center;
   }
-  .grid {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--s-5) var(--s-8);
-    align-items: start;
+  /* The Chapterists sign-off lockup, from chapterists.com, as one image in the
+     page's ink. Never retyped, rearranged or cropped. */
+  .sign {
+    display: block;
+    width: 308px;
+    max-width: 100%;
+    aspect-ratio: 2049.89 / 190;
+    margin: 0 auto 2.5rem;
+    background: var(--fg);
+    -webkit-mask: url(/images/signoff-ink.svg) no-repeat center / contain;
+    mask: url(/images/signoff-ink.svg) no-repeat center / contain;
   }
-  .maker {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    color: var(--foam);
-    font-size: var(--step-0);
-  }
-  .maker p {
-    margin: 0;
-  }
-  .maker :global(.foot-mark) {
-    width: 2.25rem;
-    height: 2.25rem;
-    flex: none;
+  @media (max-width: 340px) {
+    .sign {
+      width: 277px;
+    }
   }
   .links {
     list-style: none;
@@ -55,29 +49,12 @@ const repo = "https://github.com/Chapterists/salvage";
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: var(--s-2) var(--s-6);
-    justify-self: end;
-    padding-top: 0.45rem;
-  }
-  a {
-    color: var(--sea-glass);
-  }
-  .maker a {
-    color: var(--foam);
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
   }
   .fine {
-    grid-column: 1 / -1;
-    margin: 0;
-    max-width: 52rem;
+    max-width: 40rem;
+    margin: 1.25rem auto 0;
     line-height: 1.55;
-  }
-  @media (max-width: 720px) {
-    .grid {
-      grid-template-columns: 1fr;
-    }
-    .links {
-      justify-self: start;
-      flex-direction: column;
-    }
   }
 </style>

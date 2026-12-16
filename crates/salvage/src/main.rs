@@ -25,9 +25,7 @@ const VERSION: &str = if env!("SALVAGE_COMMIT").is_empty() {
     concat!(env!("CARGO_PKG_VERSION"), " (", env!("SALVAGE_COMMIT"), ")")
 };
 
-/// The salvage command, from Salvage: Chapterists' open-source toolbox, the
-/// tools we use to make our stories. Checks, measurements and setup for
-/// Unreal Engine work.
+/// Unreal Engine tools for the Mac.
 #[derive(Parser)]
 #[command(name = "salvage", version = VERSION, propagate_version = true)]
 struct Cli {
@@ -71,7 +69,7 @@ enum Command {
 
     /// Read a memreport or LLM CSV and see where the memory goes.
     ///
-    /// With one capture, shows the draft (peak process memory), how it sits
+    /// With one capture, shows peak process memory, how it sits
     /// against 8, 12 and 16 GB machines, each system's share, and the pools
     /// worth trimming. With two, shows what changed from the first to the
     /// second. See docs/benchmark-recipe.md for how to capture runs.
@@ -604,7 +602,7 @@ fn run_lldb(command: LldbCommand) -> ExitCode {
     }
     out += "\n";
     out += if installing {
-        "  Restart LLDB or Xcode to pick them up. FString, TSharedPtr, TObjectPtr, FText and\n  friends will show their values.\n\n"
+        "  Restart LLDB or Xcode to pick them up. FString, TSharedPtr, TObjectPtr, FText and\n  other Unreal types will show their values.\n\n"
     } else {
         "  Restart LLDB or Xcode for it to take effect.\n\n"
     };
@@ -1989,4 +1987,24 @@ fn usage_error(message: &str) -> ExitCode {
     let mut stderr = anstream::stderr();
     let _ = writeln!(stderr, "{} {message}", paint(BAD, "salvage:"));
     ExitCode::from(2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    #[test]
+    fn the_cli_is_well_formed() {
+        Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn help_opens_with_the_about_line() {
+        let help = Cli::command().render_help().to_string();
+        assert!(
+            help.starts_with("Unreal Engine tools for the Mac\n"),
+            "{help}"
+        );
+    }
 }

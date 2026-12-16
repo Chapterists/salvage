@@ -2,7 +2,7 @@
   salvage soundings  harbor-before.memreport → harbor-after.memreport
   memreport · Mac · Development · captured on a 16 GB machine
 
-  Draft  10.1 GB → 7.5 GB at peak   −2.6 GB
+  Memory  10.1 GB → 7.5 GB at peak   −2.6 GB
 
   Against smaller machines  25% kept free for the OS and other apps
       8 GB  ✗ trim 4.1 GB       →  ✗ trim 1.5 GB
@@ -18,5 +18,5 @@
     GPU    Lumen                    742 MB → 512 MB    −230 MB
     total  Render target pool       1.2 GB → 1010 MB   −200 MB
 
-  2.6 GB lighter than before. Now fits 12 GB, 16 GB.
+  2.6 GB less than before. Now fits 12 GB, 16 GB.
 

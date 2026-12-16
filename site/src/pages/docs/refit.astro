@@ -1,0 +1,162 @@
+---
+import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
+import Terminal from "../../components/Terminal.astro";
+import { REFIT_SOUNDING_HREF } from "../../lib/refit-sounding";
+import scanEngine from "../../examples/refit-scan-engine.txt?raw";
+import scanPsd from "../../examples/refit-scan-psd.txt?raw";
+import patch from "../../examples/refit-patch.txt?raw";
+import scanPatched from "../../examples/refit-scan-patched.txt?raw";
+import buildTrap from "../../examples/refit-build-trap.txt?raw";
+import buildOk from "../../examples/refit-doc-build.txt?raw";
+import undo from "../../examples/refit-undo.txt?raw";
+
+const verdicts: [string, string, string][] = [
+  ["works on Mac", "Mac binaries, and nothing in the way.", "Nothing to do."],
+  ["content only, works on Mac", "No code, only assets.", "Nothing to do."],
+  ["works on Mac without its Windows-only modules", "Its Windows-only modules are skipped on a Mac; the rest work.", "Nothing to do."],
+  ["allow list only: patch (Mac binaries are there)", "Mac binaries ship, but the plugin's platform list leaves out Mac.", "patch"],
+  ["allow list only: patch, then rebuild", "The platform lists leave out Mac, there are no Mac binaries, and no other blockers were found.", "patch, then build"],
+  ["rebuild for Mac", "No blockers, but no Mac binaries.", "build"],
+  ["needs porting", "Windows API calls, Windows-only libraries or Windows-only build rules.", "Port the listed code, then patch and build."],
+  ["no source: ask the vendor", "Binaries only, no source.", "Ask the vendor for a Mac build or the source."],
+];
+---
+<Page
+  title="salvage refit"
+  command
+  summary="Scan, patch and rebuild Windows-only plugins for macOS."
+  headTitle="Build Windows-only Unreal plugins on macOS – salvage refit"
+  description="Find what keeps a Windows-only Unreal Engine plugin from building on macOS, add Mac to its platform lists, then rebuild it and verify the binaries."
+>
+  <div class="section">
+    <h2>Usage</h2>
+    <pre><code>salvage refit scan [PATH]... [--project &lt;PATH&gt;] [--details] [--all]
+                   [--json]
+salvage refit scan --engine-plugins [--engine &lt;PATH&gt;] [--details]
+                   [--all] [--json]
+salvage refit patch &lt;PLUGIN&gt; [--project &lt;PATH&gt;] [--dry-run] [--undo]
+salvage refit build &lt;PLUGIN&gt; [--engine &lt;PATH&gt;] [--out &lt;DIR&gt;] [--install]
+                    [--json]
+salvage refit check &lt;PACKAGE&gt; [--log &lt;FILE&gt;] [--json]</code></pre>
+
+    <h2>Description</h2>
+    <p>
+      A plugin built for Windows ships <code>.dll</code> files, which the macOS editor cannot load. If the plugin
+      includes source, it can usually be rebuilt for macOS. Often the only blocker is the plugin's list of supported
+      platforms. Plugins that call Win32 APIs or link Windows-only libraries need porting first.
+    </p>
+    <p><code>salvage refit</code> has four subcommands:</p>
+    <dl class="terms">
+      <div><dt><code>scan</code></dt><dd>Report what keeps each plugin from building or loading on macOS.</dd></div>
+      <div><dt><code>patch</code></dt><dd>Add Mac to a plugin's platform lists.</dd></div>
+      <div><dt><code>build</code></dt><dd>Build a plugin for macOS with Unreal's BuildPlugin and verify the output.</dd></div>
+      <div><dt><code>check</code></dt><dd>Verify an existing plugin package without rebuilding it.</dd></div>
+    </dl>
+
+    <h2>Requirements</h2>
+    <ul>
+      <li>The plugin's <code>Source</code> folder.</li>
+      <li>A project to hold the patched copy. A Blueprint project works.</li>
+      <li>For <code>build</code>: macOS, Xcode and the Metal Toolchain. <a href="/docs/doctor/"><code>salvage doctor</code></a> checks both.</li>
+    </ul>
+    <p><code>scan</code>, <code>patch</code> and <code>check</code> also run on Windows and Linux.</p>
+
+    <h2>scan</h2>
+    <p>
+      With no path, <code>scan</code> checks every plugin in the current project's <code>Plugins</code> folder. <code>--project</code> selects another project. <code>--engine-plugins</code> also checks the engine's plugins, including Fab plugins installed into the engine; <code>--engine</code> selects the engine.
+    </p>
+    <Terminal command="salvage refit scan --engine-plugins" output={scanEngine} caption="Shortened." />
+    <p>Given one plugin's folder, <code>scan</code> lists each blocker with its file and line:</p>
+    <Terminal command="salvage refit scan Engine/Plugins/Experimental/PSDImporter" output={scanPsd} />
+    <dl class="terms">
+      <div><dt><code>--details</code></dt><dd>List blockers for every plugin in a multi-plugin scan.</dd></div>
+      <div><dt><code>--all</code></dt><dd>Include plugins that already work on macOS.</dd></div>
+      <div><dt><code>--json</code></dt><dd>Print the results as JSON.</dd></div>
+    </dl>
+
+    <h3>Verdicts</h3>
+    <div class="table-scroll">
+      <table class="verdicts">
+        <thead><tr><th scope="col">Verdict</th><th scope="col">Meaning</th><th scope="col">Next step</th></tr></thead>
+        <tbody>
+          {verdicts.map(([v, why, next]) => (
+            <tr><td><code>{v}</code></td><td>{why}</td><td>{next}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The scan reads the <code>.uplugin</code>, any Mac binaries, every <code>Build.cs</code>, prebuilt libraries and
+      the C and C++ sources. In sources it skips comments and strings, evaluates <code>#if</code> blocks, and reports
+      Windows headers, Win32 calls and Win32 types outside Windows-only blocks. The checks are heuristic: a plugin with
+      no blockers can still fail to build or behave differently on macOS.
+    </p>
+
+    <h2>patch</h2>
+    <p>
+      <code>patch</code> adds Mac to the plugin's <code>SupportedTargetPlatforms</code> and to each module's <code>PlatformAllowList</code>. A plugin outside the project, such as an engine plugin, is first copied into the
+      project's <code>Plugins</code> folder. The engine install is never modified.
+    </p>
+    <Terminal command="salvage refit patch &quot;/Users/Shared/Epic Games/UE_5.8/Engine/Plugins/Experimental/PSDImporter&quot;" output={patch} />
+    <p>
+      Only those lists change; the file's formatting is kept and the <code>.uplugin</code> is backed up first. Running <code>patch</code> again reports nothing to change. <code>--dry-run</code> shows the changes without writing
+      them.
+    </p>
+    <p>Patching does not remove other blockers. After the patch, PSDImporter still needs its library ported:</p>
+    <Terminal command="salvage refit scan Plugins/PSDImporter" output={scanPatched} />
+
+    <h2>build</h2>
+    <p>
+      <code>build</code> runs Unreal's BuildPlugin for macOS, then verifies the package: every module the editor loads
+      must have a Mac binary, and each binary must be a Mach-O file exporting Unreal's module marker. BuildPlugin
+      reports <code>BUILD SUCCESSFUL</code> for a plugin whose platform lists exclude Mac, even though it compiled
+      nothing. <code>build</code> reports that as a failure:
+    </p>
+    <Terminal command="salvage refit build ~/Projects/Refitted/Plugins/PSDImporter" output={buildTrap} />
+    <p>A successful build ends with the verification:</p>
+    <Terminal command="salvage refit build Plugins/PSDImporter --install" output={buildOk} caption="Shortened to the verification." />
+    <dl class="terms">
+      <div><dt><code>--out &lt;DIR&gt;</code></dt><dd>Write the package to DIR. Defaults to <code>Saved/Refit/&lt;Plugin&gt;</code> in the project.</dd></div>
+      <div><dt><code>--install</code></dt><dd>Copy the Mac binaries into the plugin's folder so the project's editor loads them.</dd></div>
+      <div><dt><code>--engine &lt;PATH&gt;</code></dt><dd>Engine to build with. Defaults to the project's engine, then the newest installed.</dd></div>
+    </dl>
+    <p><code>build</code> runs on macOS only.</p>
+
+    <h2>check</h2>
+    <p>
+      <code>check</code> runs the same verification on an existing package. With <code>--log</code>, it also checks
+      BuildPlugin's log for compiled files and a target platform.
+    </p>
+    <pre><code>salvage refit check Saved/Refit/PSDImporter --log Saved/Refit/PSDImporter.log</code></pre>
+
+    <h2>Undo</h2>
+    <p>
+      <code>salvage refit patch --undo</code> restores the original <code>.uplugin</code>. If <code>patch</code> made
+      the copy and only build output has changed in it, the copy is deleted.
+    </p>
+    <Terminal command="salvage refit patch Plugins/PSDImporter --undo" output={undo} />
+
+    <h2>Limitations</h2>
+    <ul>
+      <li><code>refit</code> does not port code. Win32 calls and Windows-only libraries must be replaced by hand.</li>
+      <li>Plugins without source cannot be rebuilt.</li>
+      <li>A verified build contains Mac binaries. It does not show that the plugin loads or works correctly.</li>
+      <li>Rebuilt plugins remain under their original license.</li>
+    </ul>
+
+    <SeeAlso current="refit">
+      <p><a href={REFIT_SOUNDING_HREF}>Benchmark: scanning the engine plugins and porting PSDImporter</a></p>
+    </SeeAlso>
+  </div>
+</Page>
+<style>
+  .verdicts td:first-child code {
+    background: none;
+    padding: 0;
+  }
+  tfoot th,
+  tfoot td {
+    border-bottom: 0;
+  }
+</style>

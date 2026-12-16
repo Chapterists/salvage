@@ -1,4 +1,89 @@
-@import "./tokens.css";
+/*
+ * The whole site's styles, apart from a few page-specific ones.
+ *
+ * Dark only: paper ink (#F1ECE0) on #000B09, at 100% for text, 86% for
+ * labels, 72% for secondary text, 50% for faint text and 15% for rules.
+ *
+ * Type: Quarto for headings, Lora for reading, IBM Plex Mono for commands and
+ * output.
+ * Nothing is set under 13 px. Lora and Plex Mono are self-hosted, each with its
+ * license, in public/fonts/.
+ */
+
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lora/lora-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/lora/lora-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Lora";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/lora/lora-latin-600-normal.woff2") format("woff2");
+}
+/* Quarto, for headings, is served by chapterists.com under Chapterists'
+   license. It is never committed here. Until it loads, Georgia shows. */
+@font-face {
+  font-family: "Quarto";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("https://chapterists.com/fonts/quarto-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Quarto";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("https://chapterists.com/fonts/quarto-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/ibm-plex-mono/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  color-scheme: dark;
+  /* Dark only, as on chapterists.com: paper ink on a near-black ground. Text
+     16.9:1, labels 12.6:1, secondary 8.8:1. No accent color. */
+  --bg: #000b09;
+  --fg: #f1ece0;
+  --fg-label: rgb(241 236 224 / 0.86);
+  --fg-2: rgb(241 236 224 / 0.72);
+  --fg-faint: rgb(241 236 224 / 0.5);
+  --link-line: rgb(241 236 224 / 0.55);
+  --rule: rgb(241 236 224 / 0.15);
+  --code-bg: rgb(241 236 224 / 0.06);
+  --code-bg-solid: #0f1916; /* --code-bg over --bg, as one color */
+
+  --font-body: "Lora", Georgia, serif;
+  --font-head: "Quarto", Georgia, serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* About 34em of body text, and wide enough for 80 columns of output. */
+  --column: 42rem;
+  --gutter: clamp(1.25rem, 4vw, 2rem);
+}
 
 *,
 *::before,
@@ -13,15 +98,12 @@ html {
 
 body {
   margin: 0;
-  background: var(--ground);
-  color: var(--text);
-  font-family: var(--font-sans);
-  font-size: var(--step-0);
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 1.1875rem;
   line-height: 1.6;
-  font-variant-numeric: tabular-nums;
-  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
 }
 
 img,
@@ -31,30 +113,177 @@ svg {
 }
 
 a {
-  color: var(--link);
+  color: inherit;
+  text-decoration-line: underline;
   text-decoration-thickness: 1px;
+  text-decoration-color: var(--link-line);
   text-underline-offset: 0.2em;
 }
 a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--fg);
+}
+@media (max-width: 600px) {
+  body {
+    font-size: 1.125rem;
+  }
 }
 
 :focus-visible {
-  outline: 3px solid var(--crane-yellow);
+  outline: 2px solid var(--fg);
   outline-offset: 3px;
   border-radius: 2px;
 }
 
 ::selection {
-  background: var(--crane-yellow);
-  color: var(--night-sea);
+  background: var(--fg);
+  color: var(--bg);
 }
 
 .wrap {
   width: 100%;
-  max-width: var(--page-max);
+  max-width: calc(var(--column) + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: var(--gutter);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+/* Running text: what every page body sits in. */
+.prose > *,
+.section > * {
+  margin-block: 0;
+}
+.prose > * + *,
+.section > * + * {
+  margin-top: 1rem;
+}
+.prose h2 {
+  font-size: 1.5rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+.prose h3 {
+  font-size: 1.15rem;
+  margin-top: 2rem;
+}
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.75rem;
+}
+.prose ul,
+.prose ol {
+  padding-left: 1.4rem;
+}
+.prose li + li {
+  margin-top: 0.4rem;
+}
+.prose strong {
+  font-weight: 600;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--font-mono);
+}
+:not(pre) > code {
+  font-size: 0.875em;
+  padding: 0.1em 0.3em;
+  border-radius: 3px;
+  background: var(--code-bg);
+  /* Keep a flag or path in one piece, so --engine never splits after --. */
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* Hand-written commands wrap rather than scroll, so nothing is cut off on a
+   phone. Terminal output keeps its columns and scrolls (Terminal.astro). */
+pre {
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--code-bg-solid);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  tab-size: 4;
+}
+pre code {
+  font-size: inherit;
+}
+/* Comments after a command, in hand-written command blocks. */
+pre .c {
+  color: var(--fg-2);
+}
+
+.muted {
+  color: var(--fg-2);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+th,
+td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.55rem 0.75rem 0.55rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+thead th {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--fg-label);
+  border-bottom-color: var(--fg-2);
+}
+tbody th {
+  font-weight: 600;
+}
+td.num,
+th.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.table-scroll {
+  overflow-x: auto;
+}
+
+dl.terms > div {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--rule);
+}
+dl.terms dt {
+  font-weight: 600;
+}
+dl.terms dd {
+  margin: 0;
+}
+@media (max-width: 600px) {
+  dl.terms > div {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
 }
 
 .visually-hidden {
@@ -66,153 +295,8 @@ a:hover {
   white-space: nowrap;
 }
 
-/* Hull lettering: the display voice. */
-.hull {
-  font-family: var(--font-sans);
-  font-stretch: var(--stretch-hull);
-  font-weight: 850;
-  line-height: 1.02;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-/* Small painted labels. Used sparingly: logbook dates. */
-.stencil {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* ---- Prose: markdown and long-form pages ---- */
-.prose {
-  max-width: var(--measure);
-}
-.prose > * + * {
-  margin-top: var(--s-4);
-}
-.prose h2 {
-  font-stretch: var(--stretch-hull);
-  font-weight: 800;
-  font-size: var(--step-2);
-  line-height: 1.15;
-  margin-top: var(--s-8);
-  margin-bottom: 0;
-}
-.prose h3 {
-  font-stretch: var(--stretch-sign);
-  font-weight: 750;
-  font-size: var(--step-1);
-  line-height: 1.25;
-  margin-top: var(--s-6);
-  margin-bottom: 0;
-}
-.prose h2 + *,
-.prose h3 + * {
-  margin-top: var(--s-3);
-}
-.prose p,
-.prose ul,
-.prose ol {
-  margin-bottom: 0;
-}
-.prose ul,
-.prose ol {
-  padding-left: 1.25em;
-}
-.prose li + li {
-  margin-top: var(--s-2);
-}
-.prose ul > li::marker {
-  color: var(--accent);
-}
-.prose strong {
-  font-weight: 700;
-}
-.prose code {
-  font-family: var(--font-mono);
-  font-size: 0.84em;
-  background: var(--ground-2);
-  padding: 0.1em 0.35em;
-  border-radius: 3px;
-}
-.prose pre {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  line-height: 1.7;
-  padding: var(--s-4) var(--s-5);
-  border-left: 4px solid var(--antifouling);
-  overflow-x: auto;
-  margin-top: var(--s-5);
-  margin-bottom: var(--s-5);
-}
-.prose pre:not(.astro-code) {
-  background: var(--code-bg);
-  color: var(--code-text);
-}
-.prose pre code {
-  background: none;
-  padding: 0;
-  font-size: inherit;
-}
-
-/* Chart pages: prose that makes room for terminal output, with the reading
-   text still held to a comfortable measure. */
-.prose.wide {
-  max-width: 52rem;
-}
-.prose.wide > :is(p, ul, ol, h2, h3, dl) {
-  max-width: var(--measure);
-}
-
-.prose table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--step--1);
-  margin-block: var(--s-5);
-}
-.prose th {
-  text-align: left;
-  font-stretch: var(--stretch-sign);
-  font-weight: 750;
-  padding: 0 var(--s-4) var(--s-3) 0;
-  border-bottom: 2px solid var(--text);
-  vertical-align: bottom;
-}
-.prose td {
-  padding: var(--s-3) var(--s-4) var(--s-3) 0;
-  border-bottom: 2px solid var(--rule);
-  vertical-align: top;
-}
-@media (max-width: 700px) {
-  /* Wide tables scroll sideways on their own instead of the page. */
-  .prose table {
-    display: block;
-    overflow-x: auto;
-  }
-}
-
-/* Code highlighting (Shiki css-variables theme) */
-:root {
-  --astro-code-foreground: var(--code-text);
-  --astro-code-background: var(--code-bg);
-  --astro-code-token-comment: #8794ad;
-  --astro-code-token-keyword: var(--crane-yellow);
-  --astro-code-token-string: var(--sea-glass);
-  --astro-code-token-string-expression: var(--sea-glass);
-  --astro-code-token-function: #ff8a5c;
-  --astro-code-token-constant: #ff8a5c;
-  --astro-code-token-parameter: var(--code-text);
-  --astro-code-token-punctuation: var(--code-text);
-  --astro-code-token-link: var(--sea-glass);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+  * {
+    scroll-behavior: auto !important;
   }
 }

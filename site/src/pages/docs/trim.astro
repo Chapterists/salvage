@@ -1,0 +1,328 @@
+---
+import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
+import Terminal from "../../components/Terminal.astro";
+import { SOUNDING_HREF } from "../../lib/trim-sounding";
+import dryRun from "../../examples/trim-dry-run.txt?raw";
+import apply from "../../examples/trim-apply.txt?raw";
+import editor from "../../examples/trim-editor.txt?raw";
+import undo from "../../examples/trim-undo.txt?raw";
+import macEngine from "../../examples/trim-mac-engine.ini.txt?raw";
+
+const EPIC = "https://dev.epicgames.com/documentation/en-us/unreal-engine";
+
+
+// The tiers, from crates/salvage/src/trim/values.rs. "Preset" leaves whatever the
+// quality level sets.
+type Row = {
+  what: string;
+  cvar: string;
+  stock: string;
+  t16: string;
+  t12: string;
+  t8: string;
+  note?: string;
+};
+const tiers: Row[] = [
+  { what: "Nanite streaming pool", cvar: "r.Nanite.Streaming.StreamingPoolSize", stock: "512 MB", t16: "384 MB", t12: "320 MB", t8: "256 MB" },
+  { what: "Lumen surface cache atlas", cvar: "r.LumenScene.SurfaceCache.AtlasSize", stock: "4096 at Epic", t16: "Preset", t12: "2048", t8: "2048" },
+  { what: "Virtual shadow map pages", cvar: "r.Shadow.Virtual.MaxPhysicalPages", stock: "4096 at Epic", t16: "Preset", t12: "Preset", t8: "512" },
+  { what: "Texture streaming pool", cvar: "r.Streaming.PoolSize", stock: "1000 MB at Epic", t16: "Preset", t12: "Preset", t8: "400 MB", note: "Mac only" },
+  { what: "Garbage collection sweep", cvar: "gc.TimeBetweenPurgingPendingKillObjects", stock: "every 61.1 s", t16: "Preset", t12: "45 s", t8: "30 s" },
+  { what: "Discard foliage data on load", cvar: "foliage.DiscardDataOnLoad", stock: "off", t16: "Preset", t12: "Preset", t8: "on" },
+  { what: "Audio stream cache", cvar: "CacheSizeKB", stock: "64 MB", t16: "32 MB", t12: "32 MB", t8: "32 MB", note: "every machine" },
+];
+
+// Each setting: what it does and why this value.
+type Setting = {
+  id: string;
+  name: string;
+  values: string;
+  why: string[];
+  docs?: { href: string; title: string };
+};
+const settings: Setting[] = [
+  {
+    id: "nanite",
+    name: "Nanite streaming pool",
+    values: "384, 320 and 256 MB, from 512 MB",
+    why: [
+      "Nanite streams the geometry the camera needs into a pool of a fixed size, and no quality level changes it. The pool is allocated up front, so a smaller one is less memory in every scene. When a view needs more mesh data than fits in the pool, Nanite draws coarser detail until it fits.",
+    ],
+  },
+  {
+    id: "lumen",
+    name: "Lumen surface cache atlas",
+    values: "2048 on the 12 and 8 GB tiers",
+    why: [
+      "2048 is the Medium global illumination preset's size. High uses 3584 and Epic 4096. A smaller atlas means less memory, with lower-detail bounce lighting further from the camera.",
+      "No preset that uses Lumen goes below 2048, so this never adds memory.",
+    ],
+    docs: { href: `${EPIC}/lumen-technical-details-in-unreal-engine`, title: "Lumen Technical Details" },
+  },
+  {
+    id: "shadows",
+    name: "Virtual shadow map pages",
+    values: "512 on the 8 GB tier",
+    why: [
+      "512 is what the Low and Medium shadow presets use. High uses 2048 and Epic 4096. At High and Epic, shadows get blurrier.",
+      "Only the 8 GB tier sets it. A value above 512 on larger tiers would add memory at Low and Medium.",
+    ],
+    docs: { href: `${EPIC}/virtual-shadow-maps-in-unreal-engine`, title: "Virtual Shadow Maps" },
+  },
+  {
+    id: "textures",
+    name: "Texture streaming pool",
+    values: "400 MB on the 8 GB tier, Mac only",
+    why: [
+      "400 MB is what the Low texture preset uses. Medium uses 600, High 800 and Epic 1000. When a scene wants more texture data than fits in the pool, textures drop to lower-detail mips.",
+      "Mac only: Apple silicon shares memory between the CPU and GPU, so the pool comes out of system RAM. On a PC with a graphics card it uses video memory.",
+    ],
+    docs: { href: `${EPIC}/texture-streaming-configuration-in-unreal-engine`, title: "Texture Streaming Configuration" },
+  },
+  {
+    id: "gc",
+    name: "Garbage collection sweep",
+    values: "Every 45 s on the 12 GB tier, 30 s on the 8 GB tier",
+    why: [
+      "Unreal frees objects nothing refers to in a regular sweep, every 61.1 seconds in the engine's config. Sweeping more often gives that memory back sooner.",
+    ],
+    docs: { href: `${EPIC}/garbage-collection-settings-in-the-unreal-engine-project-settings`, title: "Garbage Collection Settings" },
+  },
+  {
+    id: "foliage",
+    name: "Discard foliage data on load",
+    values: "On for the 8 GB tier",
+    why: [
+      "Drops foliage instance data on load, but only for foliage types that allow it with their Enable Discard On Load option. Other foliage is untouched.",
+      "The similar grass.DiscardDataOnLoad is left unset, because it removes landscape grass entirely.",
+    ],
+  },
+  {
+    id: "audio",
+    name: "Audio stream cache",
+    values: "32 MB, from 64 MB, on every machine",
+    why: [
+      "The cache stores compressed chunks of streamed sounds. At half the default size it still stores several seconds of many streams. Raise it if streamed audio stutters.",
+      "Not tiered: it is set in each platform's settings, so it applies to every Mac, Windows and Linux machine.",
+    ],
+    docs: { href: `${EPIC}/an-overview-of-audio-stream-caching-in-unreal-engine`, title: "An overview of Audio Stream Caching" },
+  },
+];
+---
+<Page
+  title="salvage trim"
+  command
+  summary="Add memory tiers for 8, 12 and 16 GB machines to a project's config."
+  headTitle="Unreal Engine memory settings for smaller Macs – salvage trim"
+  description="Add memory settings for 8, 12 and 16 GB machines to an Unreal Engine project's config, with the reason for every value, and remove them with --undo."
+>
+  <div class="section">
+    <h2>Usage</h2>
+    <pre><code>salvage trim [--project &lt;PATH&gt;] [--editor] [--dry-run]
+salvage trim --undo [--project &lt;PATH&gt;] [--dry-run]</code></pre>
+
+    <h2>Description</h2>
+    <p>
+      <code>salvage trim</code> writes memory settings for 8, 12 and 16 GB machines into a project's <code>Config</code> folder, using Unreal's device profiles and memory buckets. Machines with more than 16 GB keep
+      the stock settings. Each value is written with its reason and, where one exists, a link to Epic's documentation.
+      No tier sets a value higher than any quality preset would, so no quality level gets more memory than before.
+    </p>
+
+    <h2>Options</h2>
+    <dl class="terms">
+      <div><dt><code>--project &lt;PATH&gt;</code></dt><dd>Project to change: a <code>.uproject</code> file or its folder. Defaults to the <code>.uproject</code> in the current folder.</dd></div>
+      <div><dt><code>--editor</code></dt><dd>Also write the low-RAM editor preset.</dd></div>
+      <div><dt><code>--undo</code></dt><dd>Remove everything <code>salvage trim</code> added.</dd></div>
+      <div><dt><code>--dry-run</code></dt><dd>Show which files would change and what would be written, without changing them.</dd></div>
+    </dl>
+
+    <h2>Examples</h2>
+    <Terminal command="salvage trim --dry-run" output={dryRun} caption="Shortened. The full output prints every block it would write." />
+    <Terminal command="salvage trim" output={apply} />
+    <p>Restart the editor or game to apply the settings. Running <code>salvage trim</code> again updates its blocks in place.</p>
+
+    <h2>Tiers</h2>
+    <p>Unreal assigns each machine a memory bucket by its RAM. <code>salvage trim</code> sets the bucket sizes for Mac, Windows and Linux:</p>
+    <table class="buckets">
+      <thead>
+        <tr><th scope="col">Machine</th><th scope="col">Bucket</th><th scope="col">Settings</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>32 GB and up</td><td>Largest</td><td>Stock</td></tr>
+        <tr><td>17 to 31 GB</td><td>Larger</td><td>Stock</td></tr>
+        <tr><td>14 to 16 GB</td><td>Default</td><td>16 GB tier</td></tr>
+        <tr><td>10 to 13 GB</td><td>Smaller</td><td>12 GB tier</td></tr>
+        <tr><td>Under 10 GB</td><td>Smallest</td><td>8 GB tier</td></tr>
+      </tbody>
+    </table>
+    <p>
+      No minimum is set, because Unreal refuses to start below one. See Epic's <a href={`${EPIC}/setting-up-device-profiles-in-unreal-engine`}>Setting Up Device Profiles</a>.
+    </p>
+    <p>"Preset" leaves the setting to the quality level. Stock values are Unreal Engine 5.8 defaults at Epic quality.</p>
+    <div class="table-scroll">
+      <table class="tiers">
+        <thead>
+          <tr>
+            <th scope="col">Setting</th>
+            <th scope="col">Stock</th>
+            <th scope="col">16 GB</th>
+            <th scope="col">12 GB</th>
+            <th scope="col">8 GB</th>
+          </tr>
+        </thead>
+        <tbody>
+          {tiers.map((t) => (
+            <tr>
+              <th scope="row">
+                {t.what}
+                <code>{t.cvar}</code>
+                {t.note && <span class="note">{t.note}</span>}
+              </th>
+              <td class="stock">{t.stock}</td>
+              <td class:list={{ same: t.t16 === "Preset" }}>{t.t16}</td>
+              <td class:list={{ same: t.t12 === "Preset" }}>{t.t12}</td>
+              <td class:list={{ same: t.t8 === "Preset" }}>{t.t8}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p>
+      A device profile value overrides every quality preset, so a value applies at Low as well as at Epic. For this
+      reason only the 8 GB tier sets shadow and texture pool sizes.
+    </p>
+  </div>
+
+  <ol class="settings">
+    {settings.map((s) => (
+      <li id={s.id}>
+        <h3>{s.name}</h3>
+        <p class="values">{s.values}</p>
+        {s.why.map((p) => <p>{p}</p>)}
+        {s.docs && <p><a href={s.docs.href}>{s.docs.title}</a></p>}
+      </li>
+    ))}
+  </ol>
+
+  <div class="section">
+    <h2>Editor preset</h2>
+    <p><code>--editor</code> adds settings for working in the editor on smaller machines.</p>
+    <Terminal command="salvage trim --editor" output={editor} />
+    <ul>
+      <li>
+        <strong>Shader compile worker memory limit</strong> (<code>r.ShaderCompiler.MemoryLimit</code>): 4 GB on the
+        16 GB tier, 3 GB on 12 GB and 2 GB on 8 GB. Above the limit, the editor pauses workers and reschedules their jobs.
+      </li>
+      <li>
+        <strong>Fewer shader compile workers:</strong> 5 cores left free instead of 3, and 6 instead of 4 during Play In
+        Editor. First compiles take longer.
+      </li>
+      <li><strong>Static Content Browser thumbnails.</strong> Each user can turn realtime thumbnails back on.</li>
+      <li><strong>Fixed virtual texture pool size</strong> (<code>r.VT.PoolAutoGrow=0</code>), the 5.8 default, written explicitly.</li>
+    </ul>
+    <p>Running <code>salvage trim</code> without <code>--editor</code> removes the editor preset and keeps the game tiers.</p>
+
+    <h2>Files</h2>
+    <p>All changes go in the project's <code>Config</code> folder:</p>
+    <ul>
+      <li><code>DefaultDeviceProfiles.ini</code>: the tiers.</li>
+      <li><code>Mac/MacEngine.ini</code>, <code>Windows/WindowsEngine.ini</code> and <code>Linux/LinuxEngine.ini</code>: bucket sizes and the audio stream cache.</li>
+      <li>With <code>--editor</code>: <code>DefaultEngine.ini</code> and <code>DefaultEditorPerProjectUserSettings.ini</code>.</li>
+    </ul>
+    <p>
+      Each addition is a block between begin and end markers. Existing files are backed up next to the original as <code>&lt;name&gt;.salvage-backup-&lt;n&gt;</code>. The files are ordinary project config and belong in version
+      control.
+    </p>
+    <Terminal command="cat Config/Mac/MacEngine.ini" output={macEngine} marks={false} />
+
+    <h2>Undo</h2>
+    <p>
+      <code>salvage trim --undo</code> removes every block. Files that contained only Salvage's block are deleted; other
+      files are backed up and restored to their previous contents. Add <code>--dry-run</code> to preview.
+    </p>
+    <Terminal command="salvage trim --undo" output={undo} />
+
+    <h2>Settings not included</h2>
+    <ul>
+      <li><code>r.RenderTargetPoolMin</code>: frees only unused render targets, so lowering it had no effect.</li>
+      <li><code>gc.LowMemory.*</code>: macOS keeps free memory low on a busy machine, so low-memory collection runs constantly.</li>
+      <li>Texture pool sizes on the 16 and 12 GB tiers: these would add memory at lower texture quality.</li>
+    </ul>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>The tiers are not yet measured on real 8 and 12 GB machines, in packaged builds, or on large projects.</li>
+      <li>The editor preset is not yet measured.</li>
+    </ul>
+
+    <SeeAlso current="trim">
+      <p><a href={SOUNDING_HREF}>Benchmark: <code>salvage trim</code> on the Third Person template</a></p>
+    </SeeAlso>
+  </div>
+</Page>
+
+<style>
+  .tiers tbody th code {
+    display: block;
+    font-weight: 400;
+    font-size: 0.8125rem;
+    background: none;
+    padding: 0;
+    color: var(--fg-2);
+  }
+  .tiers .note {
+    display: block;
+    font-weight: 400;
+    font-size: 0.875rem;
+    color: var(--fg-2);
+  }
+  .tiers td {
+    white-space: nowrap;
+  }
+  .tiers td.stock,
+  .tiers td.same {
+    color: var(--fg-2);
+  }
+  .settings {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .settings > li {
+    margin-top: 2rem;
+  }
+  .settings h3 {
+    font-size: 1.15rem;
+    margin: 0;
+  }
+  .settings .values {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: var(--fg-2);
+    margin: 0.25rem 0 0;
+  }
+  .settings p {
+    margin: 0.75rem 0 0;
+  }
+
+  .settings dl > div {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1rem;
+    padding-block: 0.4rem;
+    border-top: 1px solid var(--rule);
+  }
+  .settings dt {
+    font-weight: 600;
+  }
+  .settings dd {
+    margin: 0;
+  }
+  @media (max-width: 600px) {
+    .settings dl > div {
+      grid-template-columns: 1fr;
+      gap: 0.1rem;
+    }
+  }
+</style>
