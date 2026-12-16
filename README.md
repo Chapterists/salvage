@@ -63,7 +63,7 @@ If you installed the LLDB formatters, run `salvage lldb uninstall` first. Then d
 ## Requirements
 
 - macOS on Apple silicon or Intel.
-- Unreal Engine 5.
+- Unreal Engine 5 (UE5).
 - Xcode, for `clangd`, `crash`, `lldb`, `refit build` and `xcode`.
 
 `doctor` (6 of its 12 checks), `soundings`, `trim`, `clangd` and `refit scan`, `patch` and `check` also run on Windows and Linux.
