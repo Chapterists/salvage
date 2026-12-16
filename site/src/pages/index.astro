@@ -33,6 +33,21 @@ const benchmarks = [
     <p class="muted">It is free and open source, under the MIT license.</p>
 
     <div class="prose">
+      <h2 id="features">Features</h2>
+      <ul>
+        <li>Checks the machine and engine setup, including Xcode, the Metal Toolchain, disk space and memory, and prints a fix for each problem.</li>
+        <li>Compares each installed Xcode with the engine's supported range and Epic's recommendations, and prints the <code>DEVELOPER_DIR</code> that pins one per build.</li>
+        <li>Installs LLDB formatters that show <code>FString</code>, <code>TArray</code>, <code>TSharedPtr</code> and other Unreal types as values in Xcode and LLDB.</li>
+        <li>Generates a compile database and clangd config for a C++ project, for VS Code, Neovim or any editor that supports clangd.</li>
+        <li>Symbolicates Unreal crash folders and macOS crash reports offline, matching each binary by UUID, and groups repeat crashes by signature.</li>
+        <li>Finds what keeps a Windows-only plugin from building on macOS, adds Mac to its platform lists, and rebuilds and verifies it.</li>
+        <li>Reports where memory goes from a memreport or LLM CSV, compares two captures, and can fail a CI run that exceeds a target machine size.</li>
+        <li>Writes memory settings for 8, 12 and 16 GB machines into a project's config, with the reason for each value, and removes them with <code>--undo</code>.</li>
+        <li>Includes an <a href={`${blob}/crates/salvage/instruments/README.md`}>Instruments package</a> that shows Unreal's signposts as game and render thread frames and per-thread lanes.</li>
+        <li>Prints JSON from <code>doctor</code>, <code>xcode</code>, <code>crash</code>, <code>refit</code> and <code>soundings</code> for use in scripts.</li>
+        <li>Ships as a single binary for macOS, Windows and Linux.</li>
+      </ul>
+
       <h2 id="install">Installation</h2>
       <Install />
 
