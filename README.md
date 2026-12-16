@@ -3,12 +3,11 @@
   <img alt="Salvage" src="assets/brand/salvage-lockup-light.svg" width="440">
 </picture>
 
+**Website:** [salvage.chapterists.com](https://salvage.chapterists.com) · **Releases:** [github.com/Chapterists/salvage/releases](https://github.com/Chapterists/salvage/releases)
+
 Salvage is a command-line tool for people who make games with Unreal Engine on a Mac.
 
 It is free and open source, under the MIT license.
-
-- **Website:** [salvage.chapterists.com](https://salvage.chapterists.com)
-- **Releases:** [github.com/Chapterists/salvage/releases](https://github.com/Chapterists/salvage/releases)
 
 ## Features
 
