@@ -32,7 +32,7 @@ const commands = [
   {
     name: "crash",
     what: "Symbolicates Unreal crashes on a Mac, offline. It groups repeat crashes by signature.",
-    changes: "Nothing. Nothing is uploaded",
+    changes: "Nothing, and nothing is uploaded",
   },
   {
     name: "refit",
@@ -46,16 +46,16 @@ const commands = [
   },
   {
     name: "trim",
-    what: "Writes memory tiers for 8, 12 and 16 GB machines into a project's config. --undo takes them out.",
+    what: "Writes memory tiers for 8, 12 and 16 GB machines into a project's config. Run it with --undo to take them out.",
     changes: "Config files in the project, after a backup",
   },
 ];
 
 const writeups = [
-  { href: `${blob}/docs/soundings/trim-third-person-m4-16gb.md`, title: "salvage trim on Epic's Third Person template, on a 16 GB M4 Mac" },
-  { href: `${blob}/docs/soundings/refit-ue58-mac.md`, title: "salvage refit on every plugin in Unreal Engine 5.8, and PSDImporter rebuilt for Mac" },
-  { href: `${blob}/docs/soundings/crash-symbolication-m4.md`, title: "salvage crash on real crashes from an Unreal C++ project" },
-  { href: `${blob}/docs/benchmark-recipe.md`, title: "Capturing memory runs you can compare" },
+  { href: `${blob}/docs/soundings/trim-third-person-m4-16gb.md`, cmd: "salvage trim", title: "on Epic's Third Person template, on a 16 GB M4 Mac" },
+  { href: `${blob}/docs/soundings/refit-ue58-mac.md`, cmd: "salvage refit", title: "on every plugin in Unreal Engine 5.8, and PSDImporter rebuilt for Mac" },
+  { href: `${blob}/docs/soundings/crash-symbolication-m4.md`, cmd: "salvage crash", title: "on real crashes from an Unreal C++ project" },
+  { href: `${blob}/docs/benchmark-recipe.md`, cmd: "", title: "Capturing memory runs you can compare" },
 ];
 ---
 <Base>
@@ -99,31 +99,31 @@ const writeups = [
         folder that contains <code>Engine/</code>, or set <code>SALVAGE_ENGINE</code> once.
       </p>
       <p>
-        Linux has no Launcher. There, salvage only finds a source build that the project's engine association names in <code>~/.config/Epic/UnrealEngine/Install.ini</code>. Otherwise, pass <code>--engine</code> or set <code>SALVAGE_ENGINE</code>.
+        Linux has no Launcher, so Salvage only finds a source build that the project's engine association names in <code>~/.config/Epic/UnrealEngine/Install.ini</code>. Otherwise, pass <code>--engine</code> or set <code>SALVAGE_ENGINE</code>.
       </p>
 
       <h2 id="limits">What to expect</h2>
       <p>
-        Salvage is early. It is tested on an M4 Mac with Unreal Engine 5.8.4, mostly on Epic's templates. Each command
+        Salvage is an early release. It is tested on an M4 Mac with Unreal Engine 5.8.4, mostly on Epic's templates. Each command
         page says what it has been tried on.
       </p>
       <p>
-        It also runs on Windows and Linux. There, doctor runs the 6 checks that aren't Mac-specific. On Linux it has been run against Unreal Engine 5.9 built from source. The trim tiers and clangd are covered on Windows and Linux by unit tests only. <code>crash</code>, <code>xcode</code> and <code>refit build</code> need a Mac.
+        It also runs on Windows and Linux, where doctor runs the 6 checks that aren't Mac-specific. On Linux it has been run against Unreal Engine 5.9 built from source. The trim tiers and clangd are covered on Windows and Linux by unit tests only. <code>crash</code>, <code>xcode</code> and <code>refit build</code> need a Mac.
       </p>
       <p>
-        <code>doctor</code> and <code>soundings</code> measure. They don't save memory by themselves. <code>trim</code>
-        does. On Epic's Third Person template on a 16 GB M4 Mac, its 8 GB tier took the game from 7,687 MB to 6,583 MB
+        <code>doctor</code> and <code>soundings</code> only measure memory, and <code>trim</code> is the one that saves
+        it. On Epic's Third Person template on a 16 GB M4 Mac, its 8 GB tier took the game from 7,687 MB to 6,583 MB
         with no change in frame rate.
       </p>
       <p>This repository contains no Unreal Engine source code or Epic content.</p>
 
       <h2 id="docs">Docs</h2>
-      <p>The command pages above cover each command. The measurements behind them are on GitHub:</p>
+      <p>The measurements behind the command pages are on GitHub:</p>
       <ul>
-        {writeups.map((w) => <li><a href={w.href}>{w.title}</a></li>)}
+        {writeups.map((w) => <li><a href={w.href}>{w.cmd && <><code>{w.cmd}</code> </>}{w.title}</a></li>)}
       </ul>
       <p>
-        The <a href={`${repo}#readme`}>README</a> has the same overview as this page. To report a problem, open an <a href={`${repo}/issues`}>issue</a>.
+        To report a problem, open an <a href={`${repo}/issues`}>issue</a>.
       </p>
     </div>
   </div>

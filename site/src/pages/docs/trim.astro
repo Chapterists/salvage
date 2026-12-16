@@ -100,7 +100,7 @@ const settings: Setting[] = [
     values: "On for the 8 GB tier",
     why: [
       "Drops foliage instance data on load, but only for foliage types that allow it with their Enable Discard On Load option. Other foliage is untouched.",
-      "Landscape grass has a setting like it, grass.DiscardDataOnLoad, and salvage trim leaves that one alone: discarding grass removes it entirely.",
+      "Landscape grass has a setting like it, grass.DiscardDataOnLoad, and Salvage leaves that one alone: discarding grass removes it entirely.",
     ],
     measured: "Nothing yet. The template has no foliage.",
   },
@@ -170,7 +170,7 @@ const settings: Setting[] = [
       Unreal sorts machines into memory buckets by how much RAM they have, and a device profile can give each bucket its
       own settings. Epic's <a href={`${EPIC}/setting-up-device-profiles-in-unreal-engine`}>Setting Up Device
       Profiles</a> page covers both. Out of the box, the desktop profiles don't change any memory setting per bucket.
-      salvage trim sets the bucket sizes for Mac, Windows and Linux, and gives three of them a tier:
+      <code>salvage trim</code> sets the bucket sizes for Mac, Windows and Linux, and gives three of them a tier:
     </p>
     <table class="buckets">
       <thead>
@@ -224,7 +224,7 @@ const settings: Setting[] = [
     </div>
     <p>
       <strong>No tier gives a quality level more memory than it had.</strong> A device profile's value wins over every
-      quality preset, so a pin applies at Low as much as at Epic. salvage trim only pins a value that's no higher than
+      quality preset, so a pin applies at Low as much as at Epic. <code>salvage trim</code> only pins a value that's no higher than
       any preset that uses the feature. That's why only the 8 GB tier touches shadows and textures: a pin anywhere else
       would add memory for someone playing at Low.
     </p>
@@ -257,7 +257,7 @@ const settings: Setting[] = [
     </ul>
     <p>
       Each addition is one block between a begin and an end marker, with the reason for every value written above it
-      and a link to Epic's page for the setting where there is one. If a file already exists, salvage trim backs it up
+      and a link to Epic's page for the setting where there is one. If a file already exists, <code>salvage trim</code> backs it up
       first, next to the original, as <code>&lt;name&gt;.salvage-backup-</code> followed by a number. Here's one of the
       files it wrote:
     </p>
@@ -276,12 +276,12 @@ const settings: Setting[] = [
     <Terminal command="salvage trim --undo" output={undo} caption={captured} />
     <p>
       Restart the editor or game for the stock settings to come back. Each file comes back byte for byte, as it was
-      before salvage trim touched it.
+      before <code>salvage trim</code> touched it.
     </p>
 
     <h2>The settings, and why</h2>
     <p>
-      The reasons here are the ones salvage trim writes into your config. "Measured" is what
+      The reasons here are the ones <code>salvage trim</code> writes into your config. "Measured" is what
       the <a href={SOUNDING_HREF}>measurement on the Third Person template</a> showed.
     </p>
   </div>

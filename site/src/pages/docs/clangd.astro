@@ -73,7 +73,7 @@ salvage clangd --vscode     # or --neovim, or both</code></pre>
       see the UnrealBuildTool command without running anything.
     </p>
     <p>
-      If your project has never been built, salvage warns that some <code>.generated.h</code> headers are missing.
+      If your project has never been built, Salvage warns that some <code>.generated.h</code> headers are missing.
       Build the target once so UnrealHeaderTool writes them. Until then, clangd flags every <code>UCLASS</code>.
     </p>
 
@@ -142,7 +142,7 @@ salvage clangd --vscode     # or --neovim, or both</code></pre>
     </ul>
     <p>
       If <code>.clangd</code>, <code>.vscode/settings.json</code> or <code>.nvim.lua</code> already exists and would
-      change, salvage backs it up first, next to the original, as <code>&lt;name&gt;.salvage-backup-</code> followed
+      change, Salvage backs it up first, next to the original, as <code>&lt;name&gt;.salvage-backup-</code> followed
       by a number. If nothing would change, it leaves the file alone.
     </p>
     <p>

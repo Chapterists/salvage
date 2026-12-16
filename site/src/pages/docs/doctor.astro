@@ -142,7 +142,7 @@ salvage doctor --json</code></pre>
           {group.checks.map((c) => (
             <div>
               <dt>{c.name}</dt>
-              <dd>{c.what}{c.mac && <span class="muted"> macOS only.</span>}</dd>
+              <dd><Fragment set:html={c.what.replace(/salvage (xcode|lldb install)/g, "<code>salvage $1</code>")} />{c.mac && <span class="muted"> macOS only.</span>}</dd>
             </div>
           ))}
         </dl>
@@ -172,7 +172,7 @@ salvage doctor --json</code></pre>
       swap. The other six only apply on macOS, and doctor leaves them out of the list and says so.
     </p>
     <p>
-      Linux has no Epic Games Launcher. There, doctor only finds a source build that the project's engine association names in <code>~/.config/Epic/UnrealEngine/Install.ini</code>. Otherwise, pass <code>--engine</code> or set <code>SALVAGE_ENGINE</code>. On Linux it has been run against an installed build of Unreal Engine 5.9 made from source.
+      Linux has no Epic Games Launcher, so doctor only finds a source build that the project's engine association names in <code>~/.config/Epic/UnrealEngine/Install.ini</code>. Otherwise, pass <code>--engine</code> or set <code>SALVAGE_ENGINE</code>. On Linux it has been run against an installed build of Unreal Engine 5.9 made from source.
     </p>
 
     <h2>JSON</h2>

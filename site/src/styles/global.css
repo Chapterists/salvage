@@ -54,6 +54,7 @@
   --fg-2: rgb(241 236 224 / 0.72);
   --rule: rgb(241 236 224 / 0.15);
   --code-bg: rgb(241 236 224 / 0.06);
+  --code-bg-solid: #0f1916; /* --code-bg over --bg, as one color */
 
   --font-body: "Lora", Georgia, serif;
   --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -72,6 +73,7 @@
     --fg-2: rgb(4 22 19 / 0.72);
     --rule: rgb(4 22 19 / 0.15);
     --code-bg: rgb(4 22 19 / 0.05);
+    --code-bg-solid: #eeebe1;
   }
 }
 
@@ -185,10 +187,14 @@ kbd {
   background: var(--code-bg);
   overflow-wrap: anywhere;
 }
+/* Hand-written commands wrap rather than scroll, so nothing is cut off on a
+   phone. Terminal output keeps its columns and scrolls (Terminal.astro). */
 pre {
   font-size: 0.8125rem;
   line-height: 1.6;
-  background: var(--code-bg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--code-bg-solid);
   border: 1px solid var(--rule);
   border-radius: 6px;
   padding: 1rem 1.25rem;

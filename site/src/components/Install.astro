@@ -8,8 +8,8 @@ const release = `https://github.com/Chapterists/salvage/releases/tag/${tag}`;
 const mac = `salvage-${version}-macos-universal`;
 ---
 <p>
-  Download salvage {version} from the <a href={release}>release page</a>. On a Mac, this downloads the universal
-  binary, checks it against <code>SHA256SUMS</code> and puts it in <code>~/.local/bin</code>:
+  Download Salvage {version} from the <a href={release}>release page</a>. On a Mac, these commands download the
+  universal binary, check it against <code>SHA256SUMS</code> and put it in <code>~/.local/bin</code>:
 </p>
 <pre><code>{`base=https://github.com/Chapterists/salvage/releases/download/${tag}
 curl -LO $base/${mac}.tar.gz
@@ -21,10 +21,6 @@ mv ${mac}/salvage ~/.local/bin/
 `}salvage --version</code></pre>
 <p>
   If your shell can't find <code>salvage</code>, add <code>export PATH="$HOME/.local/bin:$PATH"</code> to <code>~/.zshrc</code> and open a new terminal.
-</p>
-<p>
-  The macOS binary isn't signed or notarized yet. Downloads made with <code>curl</code> run as they are. If you
-  downloaded it in a browser, run <code>xattr -d com.apple.quarantine ~/.local/bin/salvage</code> once.
 </p>
 <p>
   The <a href={release}>release page</a> also has archives for Windows x86_64 and Linux x86_64. Check them against

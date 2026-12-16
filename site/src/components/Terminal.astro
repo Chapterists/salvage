@@ -46,8 +46,8 @@ const paint = (line: string) => {
 const body = output.replace(/^\n+|\s+$/g, "").split("\n").map(paint).join("\n");
 ---
 <figure class="terminal">
-  <pre><code><span class="prompt">{prompt}</span> <span class="cmd">{command}</span>
-{"\n"}<Fragment set:html={body} /></code></pre>
+  <div class="scroll"><pre><code><span class="prompt">{prompt}</span> <span class="cmd">{command}</span>
+{"\n"}<Fragment set:html={body} /></code></pre></div>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 <style>
@@ -102,10 +102,27 @@ const body = output.replace(/^\n+|\s+$/g, "").split("\n").map(paint).join("\n");
     color: var(--fg-2);
     margin-top: 0.5rem;
   }
+  .scroll {
+    position: relative;
+  }
+  /* On phones the output scrolls sideways to keep its columns. A fade on the
+     right edge shows there's more. */
   @media (max-width: 600px) {
     pre {
       white-space: pre;
       overflow-wrap: normal;
+      padding-right: 2.5rem;
+    }
+    .scroll::after {
+      content: "";
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      bottom: 1px;
+      width: 2.5rem;
+      border-radius: 0 5px 5px 0;
+      background: linear-gradient(to right, transparent, var(--code-bg-solid) 85%);
+      pointer-events: none;
     }
   }
 </style>
