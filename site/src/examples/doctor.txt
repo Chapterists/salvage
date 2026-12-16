@@ -1,7 +1,6 @@
 
   salvage doctor  macOS 27.2 · Apple M4 · 16 GB RAM
   Unreal Engine 5.8.4 at /Users/Shared/Epic Games/UE_5.8
-  Giving this Mac the once-over.
 
   Engine
     ✓  Engine install      Unreal Engine 5.8.4, Launcher build
@@ -44,8 +43,7 @@
 
   Memory
     ✓  RAM                 16 GB
-                           Below Epic's recommended 32 GB. Salvage is built for
-                           machines like this one.
+                           Below the 32 GB Epic recommends.
     !  Swap                9.5 GB in use, so the system is paging to disk
                            Everything slows down when the editor's working set
                            lands in swap.
@@ -54,11 +52,11 @@
                              long build or cook.
 
   Debugging
-    !  ~/.lldbinit         Missing, so FString, TSharedPtr, TObjectPtr and
-                           friends show up as raw memory in the debugger
+    !  ~/.lldbinit         Missing, so FString, TSharedPtr, TObjectPtr and other
+                           Unreal types show up as raw memory in the debugger
                            → Install Salvage's Unreal formatters (adds one
                              marked line):
                              salvage lldb install
 
-  Nothing broken: 3 worth a look, 9 shipshape.
+  No failures. 3 warnings, 9 passed.
 

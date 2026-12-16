@@ -63,7 +63,7 @@ Frame times over frames 300 to 2100 (10 to 70 seconds), medians of the per-run m
 What `salvage soundings` makes of a stock run and an 8 GB tier run (memreports at 60 s, runs close to the medians):
 
 ```text
-  Draft  7.5 GB → 6.4 GB at peak   −1.1 GB
+  Memory  7.5 GB → 6.4 GB at peak   −1.1 GB
 
   Against smaller machines  25% kept free for the OS and other apps
       8 GB  ✗ trim 1.5 GB       →  ✗ trim 453 MB
@@ -77,7 +77,7 @@ What `salvage soundings` makes of a stock run and an 8 GB tier run (memreports a
 and the LLM platform CSVs of the same two runs:
 
 ```text
-  Draft  5.4 GB → 4.1 GB at peak   −1.3 GB
+  Memory  5.4 GB → 4.1 GB at peak   −1.3 GB
 
   Biggest changes
     LLM    Metal Textures      2 GB → 512 MB    −1.5 GB

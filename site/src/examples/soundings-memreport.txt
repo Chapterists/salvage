@@ -2,7 +2,7 @@
   salvage soundings  harbor-before.memreport
   memreport · Mac · Development · captured on a 16 GB machine
 
-  Draft  10.1 GB at peak (9.4 GB at capture)
+  Memory  10.1 GB at peak (9.4 GB at capture)
 
   Against smaller machines  25% kept free for the OS and other apps
     ✗    8 GB  budget 6 GB     trim 4.1 GB
@@ -33,12 +33,16 @@
       AnimSequence    148 MB  ▎                       1%  930 objects
       Material        6.6 MB                          0%  402 objects
 
-  Worth a look
-    !  Textures in memory is 1.8 GB, 18% of the draft
+  Large pools
+    !  Textures in memory is 1.8 GB, 18% of the total
        → Try r.Streaming.PoolSize. Texture streaming pool, in MB.
-    !  Render target pool is 1.2 GB, 12% of the draft
-       → Try r.RenderTargetPoolMin. MB the render target pool keeps before
-         releasing unused targets.
+    !  Render target pool is 1.2 GB, 12% of the total
+       → Try r.LumenScene.SurfaceCache.AtlasSize. Render targets in use every
+         frame stay in the pool. With Lumen and virtual shadow maps the biggest
+         are usually Lumen's surface cache (this) and the shadow page pool
+         (r.Shadow.Virtual.MaxPhysicalPages). r.RenderTargetPoolMin only frees
+         unused ones.
 
-  To ride under 12 GB, trim 1.1 GB. Biggest levers: Textures in memory (1.8 GB), Render target pool (1.2 GB).
+  To fit 12 GB, trim 1.1 GB. Biggest levers: Textures in memory (1.8 GB), Render
+  target pool (1.2 GB).
 

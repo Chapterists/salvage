@@ -42,7 +42,7 @@
       "group": "debugging",
       "title": "~/.lldbinit",
       "status": "warn",
-      "summary": "Missing, so FString, TSharedPtr, TObjectPtr and friends show up as raw memory in the debugger",
+      "summary": "Missing, so FString, TSharedPtr, TObjectPtr and other Unreal types show up as raw memory in the debugger",
       "fix": {
         "hint": "Install Salvage's Unreal formatters (adds one marked line):",
         "command": "salvage lldb install"

@@ -1,0 +1,152 @@
+---
+import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
+import Terminal from "../../components/Terminal.astro";
+import output from "../../examples/crash.txt?raw";
+import listOutput from "../../examples/crash-list.txt?raw";
+
+const SOUNDING =
+  "https://github.com/Chapterists/salvage/blob/main/docs/soundings/crash-symbolication-m4.md";
+const SENTRY = "https://sentry.io";
+const BUGSPLAT = "https://www.bugsplat.com";
+const trimmed = "Shortened where marked …, with paths shortened.";
+
+// What the Symbols list says for each image, from crates/salvage/src/crash/symbols.rs.
+const statuses: [string, string, string][] = [
+  ["✓", "dSYM", "A dSYM with a matching UUID. Functions, files and lines."],
+  ["✓", "binary", "The binary with a matching UUID. Functions, and files and lines while the build's object files exist."],
+  ["✓", "Unreal symbols", "A .udebugsymbols file next to the binary, read with the engine's UnrealAtoS."],
+  ["·", "macOS library, from this Mac's shared cache", "The crash is from the same macOS build, so the local library matches."],
+  ["·", "macOS library from another macOS build", "The local library does not match. The frame keeps the name from the report."],
+  ["!", "no match: … from a different build", "A file with this name exists but its UUID differs. It is listed and not used."],
+  ["!", "no dSYM or binary with this UUID on this machine", "No symbols found. The frame stays an address."],
+  ["!", "the report gives no UUID for it", "No UUID to match."],
+];
+---
+<Page
+  title="salvage crash"
+  command
+  summary="Symbolicate Unreal crash reports and group them by signature."
+  headTitle="Symbolicate Unreal Engine crashes on macOS – salvage crash"
+  description="Symbolicate Unreal Engine crash reports on macOS offline, matching each binary to its dSYM by UUID, and group repeat crashes by signature."
+>
+  <div class="section">
+    <h2>Usage</h2>
+    <pre><code>salvage crash [PATH] [--all-threads] [--symbols &lt;DIR&gt;] [--frames &lt;N&gt;]
+              [--json]
+salvage crash list [PROJECT] [--symbols &lt;DIR&gt;] [--frames &lt;N&gt;] [--json]</code></pre>
+
+    <h2>Description</h2>
+    <p>
+      <code>salvage crash</code> reads an Unreal crash folder (<code>Saved/Crashes/&lt;id&gt;</code>), a macOS <code>.ips</code> report, a <code>.crash</code> file, or a project, in which case it reads the project's newest
+      crash. It matches every image in the report to a dSYM or binary by UUID and runs <code>atos</code> to get the
+      function, file and line of each frame. Reports are read locally and never uploaded.
+    </p>
+    <p>
+      It also corrects two problems in Unreal's crash folders on macOS. The text report marks Unreal's
+      crash-handling thread as the crashed thread, and the symbolized call stack in <code>CrashContext.runtime-xml</code> omits frames it could not name. <code>salvage crash</code> takes the crashed
+      thread from the portable call stack and rebuilds the truncated addresses there.
+    </p>
+    <p><code>salvage crash</code> requires macOS: it uses <code>atos</code>, <code>dwarfdump</code> and Spotlight.</p>
+
+    <h2>Options</h2>
+    <dl class="terms">
+      <div><dt><code>PATH</code></dt><dd>A crash folder, an <code>.ips</code> or <code>.crash</code> file, or a project. Defaults to the project in the current folder.</dd></div>
+      <div><dt><code>--all-threads</code></dt><dd>Symbolicate every thread, not only the crashed one.</dd></div>
+      <div><dt><code>--symbols &lt;DIR&gt;</code></dt><dd>Additional folders to search for dSYMs and binaries.</dd></div>
+      <div><dt><code>--frames &lt;N&gt;</code></dt><dd>Number of frames in the signature. Default: 3.</dd></div>
+      <div><dt><code>--json</code></dt><dd>Print JSON instead of text.</dd></div>
+    </dl>
+
+    <h2>Examples</h2>
+    <pre><code>salvage crash                                   <span class="c"># newest crash of the project in this folder</span>
+salvage crash ~/Projects/MyGame                 <span class="c"># newest crash of that project</span>
+salvage crash "Saved/Crashes/CrashReport-UE-MyGame-pid-123-…"
+salvage crash ~/Library/Logs/DiagnosticReports/MyGame-2026-01-01-120000.ips
+salvage crash list                              <span class="c"># this project's crashes, grouped</span></code></pre>
+    <Terminal command="salvage crash" output={output} caption={trimmed} />
+    <p>
+      The report shows the crash type and time, the signature, the crashed thread with function, file, line and module
+      for each frame, and the symbols found for each image.
+    </p>
+    <p>For a project, crashes are read from:</p>
+    <ul>
+      <li>the project's <code>Saved/Crashes</code>;</li>
+      <li>the engine's <code>Saved/Crashes</code> folders under <code>~/Library/Application Support/Epic/UnrealEngine</code>, for crashes named after the project;</li>
+      <li><code>.ips</code> reports in <code>~/Library/Logs/DiagnosticReports</code> named after the project or mentioning its folder.</li>
+    </ul>
+
+    <h2>Symbol lookup</h2>
+    <p>
+      Only files whose UUID matches the crash are used, checked with <code>dwarfdump --uuid</code>. For each image, <code>salvage crash</code> searches, in order:
+    </p>
+    <ol>
+      <li>Spotlight's dSYM index (<code>com_apple_xcode_dsym_uuids</code>);</li>
+      <li>the path in the report, and that path with <code>.dSYM</code> added;</li>
+      <li>the project the crash came from, and any <code>--symbols</code> folders;</li>
+      <li>for <code>.ips</code> reports with redacted paths, the part of the path macOS kept.</li>
+    </ol>
+    <p>
+      dSYMs are preferred over binaries. If a matching binary has a <code>.udebugsymbols</code> file next to it, the
+      engine's UnrealAtoS is used instead of <code>atos</code>. Return addresses are looked up one byte back, so each
+      line is the call itself. macOS system libraries are read from the local shared cache only when the crash is
+      from the same macOS build.
+    </p>
+    <div class="table-scroll">
+      <table class="grid">
+        <thead><tr><th scope="col"></th><th scope="col">Symbols line</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          {statuses.map(([mark, says, means]) => <tr><td class="mark">{mark}</td><td><strong>{says}</strong></td><td>{means}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p>A binary rebuilt after the crash shows as a different build instead of giving wrong lines:</p>
+    <pre><code>    ! libUnrealEditor-Wreck.dylib  no match: …/Wreck/Binaries/Mac/libUnrealEditor-Wreck.dylib from a different build (UUID C2C742D0-FFA8-3433-A7FA-3335D1F62885)</code></pre>
+    <p>
+      Epic's binary engine builds ship without dSYMs, so engine frames get function names but no files or lines. Keep
+      the dSYMs or binaries of every build you distribute.
+    </p>
+
+    <h2>Signatures</h2>
+    <p>
+      A crash's signature is the top frames of the crashed thread in your own modules. Engine assert and crash-handling
+      frames such as <code>FDebug::</code>, <code>RaiseException</code> and <code>CheckVerifyFailed</code> are skipped,
+      so a failed <code>check()</code> is signed by the function that failed it. If no frame is in your modules, the
+      top non-handler frames are used. Unnamed frames sign by offset, such as <code>UnrealEditor-Wreck!+0x59a8</code>.
+      The 12-character id in front of a signature is stable for the same frames.
+    </p>
+    <Terminal command="salvage crash list" output={listOutput} />
+    <p>
+      <code>salvage crash list</code> groups a project's crashes by signature, largest group first, with the count,
+      crash types, first and last dates, and the command to read the latest crash in each group.
+    </p>
+
+    <h2>JSON output</h2>
+    <p>
+      <code>salvage crash --json</code> prints every frame with its address, function, file, line and symbol source
+      (<code>atos</code>, <code>unreal-atos</code> or the report), every image with its UUID and lookup result, and the
+      signature. <code>salvage crash list --json</code> prints the groups and any reports that could not be read. Both
+      include <code>"uploaded": false</code>.
+    </p>
+
+    <h2>Files</h2>
+    <p>
+      <code>salvage crash</code> reads crash reports and symbols and modifies nothing. It runs <code>atos</code>, <code>dwarfdump</code>, <code>mdfind</code> and <code>sw_vers</code>.
+    </p>
+
+    <h2>Limitations</h2>
+    <ul>
+      <li>For crashes from players' machines, use a crash-reporting service such as <a href={SENTRY}>Sentry</a> or <a href={BUGSPLAT}>BugSplat</a> with Unreal's CrashReportClient.</li>
+    </ul>
+
+    <SeeAlso current="crash">
+      <p><a href={SOUNDING}>Benchmark: <code>salvage crash</code> on real crash reports</a></p>
+    </SeeAlso>
+  </div>
+</Page>
+<style>
+  td.mark {
+    width: 2rem;
+    font-family: var(--font-mono);
+  }
+</style>

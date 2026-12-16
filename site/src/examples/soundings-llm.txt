@@ -2,7 +2,7 @@
   salvage soundings  LLM_harbor.csv
   LLM CSV · 4 samples
 
-  Draft  6.8 GB at peak (6.6 GB at the end)
+  Memory  6.8 GB at peak (6.6 GB at the end)
          Memory LLM tracked. The LLMPlatform CSV from the same run also counts
          what LLM can't see.
 
@@ -20,9 +20,9 @@
       Nanite           404 MB  █▏                      6%  peak 410 MB
       and 7 more (--top to see them)
 
-  Worth a look
-    !  Textures is 1.8 GB, 27% of the draft
+  Large pools
+    !  Textures is 1.8 GB, 27% of the total
        → Try r.Streaming.PoolSize. Texture streaming pool, in MB.
 
-  To ride under 8 GB, trim 866 MB. Biggest levers: Textures (1.8 GB).
+  To fit 8 GB, trim 866 MB. Biggest levers: Textures (1.8 GB).
 

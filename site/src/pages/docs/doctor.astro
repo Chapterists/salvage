@@ -1,0 +1,191 @@
+---
+import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
+import Terminal from "../../components/Terminal.astro";
+import doctor from "../../examples/doctor.txt?raw";
+import doctorJson from "../../examples/doctor.json.txt?raw";
+
+// The twelve checks, in the order doctor runs them.
+const groups = [
+  {
+    title: "Engine",
+    checks: [
+      {
+        name: "Engine install",
+        what: "Find the Unreal Engine install and report its version and kind: Launcher build, installed build from source, or source build. Warns if no engine is found and skips the checks that need one.",
+      },
+      {
+        name: "Mac shader formats",
+        what: "Read the Metal shader formats targeted for Mac from the engine config and, with --project, the project config. One format passes. Two or more warn, because each format is compiled and cached separately when cooking. None fails.",
+        mac: true,
+      },
+    ],
+  },
+  {
+    title: "Xcode and Metal",
+    checks: [
+      {
+        name: "Xcode",
+        what: "Compare xcodebuild -version with the engine's supported Xcode range and Epic's documented versions. Fails if Xcode is missing, only the Command Line Tools are active, the license is not accepted, or the version is outside the engine's range. Warns if Epic lists the version as not compatible or below its minimum.",
+        mac: true,
+      },
+      {
+        name: "xcode-select",
+        what: "Check that the developer directory is a full Xcode, not the Command Line Tools or a missing folder. Reports a DEVELOPER_DIR override.",
+        mac: true,
+      },
+      {
+        name: "Metal Toolchain",
+        what: "Run xcrun metal --version. Since Xcode 26 the Metal compiler is a separate download of about 1 GB, and the engine cannot compile shaders without it. Fails if missing and prints the download command.",
+        mac: true,
+      },
+      {
+        name: "Rosetta",
+        what: "On Apple silicon, warn if Rosetta is not installed. Some engine tools and third-party plugins ship Intel-only binaries. Skipped on Intel Macs.",
+        mac: true,
+      },
+    ],
+  },
+  {
+    title: "Disk",
+    checks: [
+      {
+        name: "Free space",
+        what: "Report free space on each volume holding the engine, the project and the home folder. Fails under 10 GB and warns under 30 GB.",
+      },
+      {
+        name: "Spaces in paths",
+        what: "Warn when the project or home folder path contains a space, which breaks some shell build steps and plugins. A space in the engine path passes.",
+      },
+      {
+        name: "Zen / DDC",
+        what: "Total the local caches: Zen storage, the shared derived data cache, the engine and project DerivedDataCache folders, and any UE-LocalDataCachePath or UE-ZenSubprocessDataPath override. Warns above 64 GB and names the largest.",
+      },
+    ],
+  },
+  {
+    title: "Memory",
+    checks: [
+      {
+        name: "RAM",
+        what: "Warn under 16 GB. Notes when RAM is below the 32 GB Epic recommends.",
+      },
+      {
+        name: "Swap",
+        what: "Warn when swap in use exceeds half of RAM.",
+      },
+    ],
+  },
+  {
+    title: "Debugging",
+    checks: [
+      {
+        name: "~/.lldbinit",
+        what: "Check that ~/.lldbinit or ~/.lldbinit-Xcode loads formatters for Unreal types, Salvage's or the engine's. Warns if none are loaded or the loaded file is missing, and suggests salvage lldb install.",
+        mac: true,
+      },
+    ],
+  },
+];
+---
+<Page
+  title="salvage doctor"
+  command
+  summary="Check the machine and engine setup for common problems."
+  headTitle="Check a Mac's Unreal Engine setup – salvage doctor"
+  description="Check a Mac, Windows or Linux machine and its Unreal Engine install for common problems, with a fix for each warning and failure."
+>
+  <div class="section">
+    <h2>Usage</h2>
+    <pre><code>salvage doctor [--project &lt;PATH&gt;] [--engine &lt;PATH&gt;] [--json]</code></pre>
+
+    <h2>Description</h2>
+    <p>
+      <code>salvage doctor</code> runs 12 checks on macOS and 6 on Windows and Linux. Each check reports pass, warn
+      or fail, and every warning and failure includes a fix. Doctor does not modify anything. Some fixes need <code>sudo</code>; read them before running them.
+    </p>
+    <p>
+      With <code>--project</code>, or when run in a project folder, the shader format check also reads the project's
+      config.
+    </p>
+
+    <h2>Options</h2>
+    <dl class="terms">
+      <div><dt><code>--project &lt;PATH&gt;</code></dt><dd>Project to check: a <code>.uproject</code> file or its folder. Defaults to the <code>.uproject</code> in the current folder.</dd></div>
+      <div><dt><code>--engine &lt;PATH&gt;</code></dt><dd>Engine to check against: the folder that contains <code>Engine/</code>. Also read from <code>SALVAGE_ENGINE</code>.</dd></div>
+      <div><dt><code>--json</code></dt><dd>Print JSON instead of text.</dd></div>
+      <div><dt><code>--color &lt;WHEN&gt;</code></dt><dd><code>auto</code>, <code>always</code> or <code>never</code>.</dd></div>
+    </dl>
+
+    <h2>Example</h2>
+    <Terminal command="salvage doctor" output={doctor} />
+    <table class="marks">
+      <thead><tr><th scope="col">Mark</th><th scope="col">Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>✓</code></td><td>Pass</td></tr>
+        <tr><td><code>!</code></td><td>Warning: works, but slower or harder than it needs to be</td></tr>
+        <tr><td><code>✗</code></td><td>Failure: Unreal won't build, render or debug correctly</td></tr>
+        <tr><td><code>–</code></td><td>Skipped, for example Rosetta on an Intel Mac</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Checks</h2>
+    {groups.map((group) => (
+      <>
+        <h3>{group.title}</h3>
+        <dl class="terms">
+          {group.checks.map((c) => (
+            <div>
+              <dt>{c.name}</dt>
+              <dd><Fragment set:html={c.what.replace(/salvage (xcode|lldb install)/g, "<code>salvage $1</code>")} />{c.mac && <span class="muted"> macOS only.</span>}</dd>
+            </div>
+          ))}
+        </dl>
+      </>
+    ))}
+
+    <h2>Xcode versions</h2>
+    <p>
+      The Xcode check compares the active Xcode with two sources: the range in the engine's own <code>Apple_SDK.json</code>, which the engine enforces at build time, and Epic's <a href="https://dev.epicgames.com/documentation/unreal-engine/macos-development-requirements-for-unreal-engine">macOS
+      Development Requirements</a>, which are narrower. For Unreal Engine 5.8, the engine accepts Xcode 15.2 to 27.9,
+      while Epic lists 26.0 as the minimum, recommends 26.1.1 and marks 26.4 as not compatible. Doctor fails a version
+      outside the engine's range and warns about one Epic advises against.
+    </p>
+    <p>
+      To list every installed Xcode and pin one per build, use <a href="/docs/xcode/"><code>salvage xcode</code></a>.
+    </p>
+
+    <h2>Windows and Linux</h2>
+    <p>
+      On Windows and Linux, doctor runs the engine install, free space, spaces in paths, Zen and DDC, RAM and swap
+      checks, and leaves out the six macOS checks.
+    </p>
+    <p>
+      Linux has no Epic Games Launcher, so on Linux doctor finds only source builds registered in <code>~/.config/Epic/UnrealEngine/Install.ini</code>. Pass <code>--engine</code> or set <code>SALVAGE_ENGINE</code> for other installs.
+    </p>
+
+    <h2>Exit status</h2>
+    <dl class="terms">
+      <div><dt><code>0</code></dt><dd>No check failed. Warnings do not change the exit status.</dd></div>
+      <div><dt><code>1</code></dt><dd>At least one check failed.</dd></div>
+      <div><dt><code>2</code></dt><dd>Doctor could not run, for example because <code>--engine</code> is not an engine folder.</dd></div>
+    </dl>
+
+    <h2>JSON output</h2>
+    <p>
+      <code>--json</code> prints the same report. <code>schema</code> is the format version and changes only when a
+      change would break readers. Each check has an <code>id</code>, a <code>status</code> (<code>pass</code>, <code>warn</code>, <code>fail</code> or <code>skip</code>), a <code>summary</code>, and optional <code>details</code> and <code>fix</code>. Memory sizes are in bytes.
+    </p>
+    <Terminal command="salvage doctor --json" output={doctorJson} marks={false} caption="Shortened to two of the 12 checks." />
+
+    <SeeAlso current="doctor" />
+  </div>
+</Page>
+<style>
+  .marks {
+    width: auto;
+  }
+  .marks td:first-child {
+    width: 4rem;
+  }
+</style>

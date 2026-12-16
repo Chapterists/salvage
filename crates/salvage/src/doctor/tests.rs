@@ -498,11 +498,8 @@ fn human_output_groups_checks_and_sums_up() {
     }
     assert!(text.contains("✗  Metal Toolchain"));
     assert!(text.contains("→ Download it"));
-    assert!(text.contains("1 to fix, 1 worth a look"), "{text}");
-    assert_eq!(
-        text.matches("shipshape").count() + text.matches("Shipshape").count(),
-        1
-    );
+    assert!(text.contains("1 failure, 1 warning, "), "{text}");
+    assert!(text.contains(" passed. Start with the ✗ items"), "{text}");
 
     // The continuation lines line up under the summary column.
     let metal = text
@@ -516,7 +513,7 @@ fn human_output_groups_checks_and_sums_up() {
     assert_eq!(next.len() - next.trim_start().len(), column, "{next:?}");
 
     let all_good = Setup::mac().with_project("Harbor").run();
-    assert!(strip(&render_human(&all_good, 100)).contains("Shipshape."));
+    assert!(strip(&render_human(&all_good, 100)).contains("checks passed."));
 }
 
 #[test]

@@ -1,7 +1,8 @@
 ---
-// Real terminal output from a Salvage command, colored the way the CLI colors
-// it: ✓ passes, ! worth a look, ✗ to fix, → what to do, ~ would change. The text comes from
-// files in src/examples/, captured with --color never.
+// Real terminal output from a Salvage command. The CLI's marks (✓ passes,
+// ! warning, ✗ failure, → what to do, ~ would change) are set in weight,
+// not color: the site has no accent color. The text comes from files in
+// src/examples/, captured with --color never.
 interface Props {
   /** The command that produced the output, shown as the first line. */
   command: string;
@@ -45,64 +46,39 @@ const paint = (line: string) => {
 const body = output.replace(/^\n+|\s+$/g, "").split("\n").map(paint).join("\n");
 ---
 <figure class="terminal">
-  <pre><code><span class="prompt">{prompt}</span> <span class="cmd">{command}</span>
-{"\n"}<Fragment set:html={body} /></code></pre>
+  <div class="scroll"><pre><code><span class="prompt">{prompt}</span> <span class="cmd">{command}</span>
+{"\n"}<Fragment set:html={body} /></code></pre></div>
   {caption && <figcaption>{caption}</figcaption>}
 </figure>
 <style>
   .terminal {
-    margin: var(--s-6) 0;
-    max-width: 52rem;
+    margin: 1.5rem 0;
   }
   pre {
     margin: 0;
-    background: var(--night-sea);
-    color: var(--foam);
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.6;
-    padding: var(--s-5);
-    border-top: 4px solid var(--antifouling);
-    overflow-x: auto;
-    tab-size: 4;
     /* The odd line runs past 80 columns (a long command, a long summary).
        Wrap those where there's room; on phones, scroll instead so the
        columns stay lined up. */
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  :root[data-theme="night"] pre,
-  :root:not([data-theme]) pre {
-    background: var(--deep-sea);
-  }
   code {
     font: inherit;
   }
   .prompt {
-    color: var(--steel);
+    color: var(--fg-2);
+    user-select: none;
   }
   .cmd {
-    color: var(--crane-yellow);
+    font-weight: 600;
   }
-  pre :global(strong) {
-    font-weight: 700;
-  }
-  pre :global(.ok) {
-    color: var(--sea-glass);
-  }
-  pre :global(.warn) {
-    color: var(--crane-yellow);
-    font-weight: 700;
-  }
+  pre :global(strong),
+  pre :global(.warn),
   pre :global(.bad) {
-    color: #ff7a4a;
-    font-weight: 700;
-  }
-  pre :global(.accent) {
-    color: var(--rescue-orange);
+    font-weight: 600;
   }
   pre :global(.dim) {
-    color: var(--steel);
+    color: var(--fg-2);
   }
   /* Marks that may come from a fallback font still take exactly one cell. */
   pre :global(.g) {
@@ -118,28 +94,35 @@ const body = output.replace(/^\n+|\s+$/g, "").split("\n").map(paint).join("\n");
   pre :global(.bar > span) {
     display: block;
     height: 100%;
-    background: var(--sea-glass);
+    background: var(--fg-2);
   }
   figcaption {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.6;
-    color: var(--muted);
-    margin-top: var(--s-3);
-    max-width: var(--measure);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--fg-2);
+    margin-top: 0.5rem;
   }
+  .scroll {
+    position: relative;
+  }
+  /* On phones the output scrolls sideways to keep its columns. A fade on the
+     right edge shows there's more. */
   @media (max-width: 600px) {
-    .terminal {
-      margin-inline: calc(var(--gutter) * -1);
-    }
     pre {
       white-space: pre;
       overflow-wrap: normal;
-      font-size: 0.6875rem;
-      padding: var(--s-4) var(--gutter);
+      padding-right: 2.5rem;
     }
-    figcaption {
-      padding-inline: var(--gutter);
+    .scroll::after {
+      content: "";
+      position: absolute;
+      top: 1px;
+      right: 1px;
+      bottom: 1px;
+      width: 2.5rem;
+      border-radius: 0 5px 5px 0;
+      background: linear-gradient(to right, transparent, var(--code-bg-solid) 85%);
+      pointer-events: none;
     }
   }
 </style>

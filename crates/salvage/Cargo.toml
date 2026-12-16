@@ -1,6 +1,6 @@
 [package]
 name = "salvage"
-description = "The salvage command, one of the tools in Salvage, Chapterists' open-source toolbox: checks, measurements and setup for Unreal Engine work."
+description = "Unreal Engine tools for the Mac."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

@@ -1,0 +1,20 @@
+# Old addresses from the earlier version of the site, sent to where their
+# content lives now. Cloudflare static assets read this file and don't serve it.
+
+/charts/salvage-doctor/ /docs/doctor/ 301
+/charts/salvage-xcode/ /docs/xcode/ 301
+/charts/salvage-crash/ /docs/crash/ 301
+/charts/salvage-soundings/ /docs/soundings/ 301
+/charts/salvage-trim/ /docs/trim/ 301
+/charts/salvage-refit/ /docs/refit/ 301
+/charts/salvage-lldb/ /docs/lldb/ 301
+/charts/salvage-clangd/ /docs/clangd/ 301
+/charts/capturing-memory-runs/ https://github.com/Chapterists/salvage/blob/main/docs/benchmark-recipe.md 301
+/charts/* / 301
+/soundings/trim-third-person-m4-16gb/ https://github.com/Chapterists/salvage/blob/main/docs/soundings/trim-third-person-m4-16gb.md 301
+/soundings/refit-ue58-mac/ https://github.com/Chapterists/salvage/blob/main/docs/soundings/refit-ue58-mac.md 301
+/soundings/* https://github.com/Chapterists/salvage/tree/main/docs/soundings 301
+/contributing/ https://github.com/Chapterists/salvage/blob/main/CONTRIBUTING.md 301
+/manifest/ / 301
+/logbook/ / 301
+/docs/ / 301
