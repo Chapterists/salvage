@@ -102,6 +102,12 @@ salvage clangd --vscode            # or --neovim; run in the project folder
 salvage clangd --vscode --refresh  # after adding source files or changing Build.cs
 ```
 
+**Instruments package for Unreal's signposts.** Unreal can send its named events to Apple's unified logging as os_signpost intervals. [crates/salvage/instruments](crates/salvage/instruments/README.md) has an Instruments package that lays them out: game and render thread frames, then one lane per thread with nested scopes. It changes nothing on your machine until you install the package in Instruments. [docs/instruments-unreal-signposts.md](docs/instruments-unreal-signposts.md) covers which builds send them, how to turn them on, and how to record a game with `xctrace`.
+
+```sh
+xcrun instrumentbuilder -i crates/salvage/instruments/UnrealSignposts.instrpkg -o UnrealSignposts.instrdst
+```
+
 #### Get it
 
 There's no release yet, so build it from source. You need Git and a stable Rust toolchain ([rustup.rs](https://rustup.rs)).
