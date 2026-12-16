@@ -64,3 +64,16 @@ jobs:
       # in LLDB, and checks what the formatters print.
       - name: Test the formatters in LLDB
         run: python3 crates/salvage/lldb/tests/run_tests.py -v
+
+  instruments-package:
+    name: Instruments package
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Builds the Unreal Signposts package with instrumentbuilder, records a
+      # small program that makes Unreal's signpost calls, and checks the lanes.
+      - name: Test the Instruments package
+        run: python3 crates/salvage/instruments/tests/run_tests.py -v
