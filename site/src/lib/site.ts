@@ -8,9 +8,12 @@ export const REPO = "https://github.com/Chapterists/salvage";
 export const RELEASES = `${REPO}/releases`;
 export const ORGANIZATION_ID = "https://chapterists.com/#organization";
 
+// The home page's <title> and og:title.
+export const HOME_TITLE = "Salvage – Command-line tools for Unreal Engine on Mac";
+
 // The home page's meta description. The JSON-LD description reads this too.
 export const DESCRIPTION =
-  "Salvage is a command-line toolkit for Unreal Engine on a Mac. Free and open source, under the MIT license.";
+  "Salvage is a free, open-source command-line tool for Unreal Engine on macOS that checks your setup, picks Xcode, symbolicates crashes and fixes plugins.";
 
 // The share image for every page (public/images/og.png).
 export const OG_IMAGE = { path: "/images/og.png", width: 1200, height: 630, alt: "Salvage, a Chapterists tool" };

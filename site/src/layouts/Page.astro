@@ -6,13 +6,15 @@ import { SITE } from "../lib/site";
 
 interface Props {
   title: string;
+  /** The <title> and og:title, when they differ from the page heading. */
+  headTitle?: string;
   summary?: string;
   description?: string;
   /** Set the title in the code face, for a command's name. */
   command?: boolean;
   noindex?: boolean;
 }
-const { title, summary, description, command = false, noindex = false } = Astro.props;
+const { title, headTitle, summary, description, command = false, noindex = false } = Astro.props;
 
 // Command pages get a breadcrumb: Salvage > salvage <command>.
 const jsonLd = command
@@ -26,7 +28,7 @@ const jsonLd = command
     }
   : undefined;
 ---
-<Base title={title} description={description ?? summary} noindex={noindex} jsonLd={jsonLd}>
+<Base title={title} headTitle={headTitle} description={description ?? summary} noindex={noindex} jsonLd={jsonLd}>
   <div class="wrap">
     <h1 class:list={{ command }}>{title}</h1>
     {summary && <p class="summary">{summary}</p>}
