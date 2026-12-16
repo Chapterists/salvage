@@ -7,55 +7,22 @@ import doctor from "../examples/doctor.txt?raw";
 const repo = "https://github.com/Chapterists/salvage";
 const blob = `${repo}/blob/main`;
 
-// One row per subcommand, in the order a Mac setup tends to need them.
+// One row per subcommand. Descriptions follow the man-page convention.
 const commands = [
-  {
-    name: "doctor",
-    what: "Runs 12 checks for the things that make Unreal slow or broken on a Mac. Each problem comes with a fix.",
-    changes: "Nothing",
-  },
-  {
-    name: "xcode",
-    what: "Judges every installed Xcode against your engine and Epic's guidance, and prints the DEVELOPER_DIR that pins the right one per build.",
-    changes: "Nothing, unless you ask for a wrapper script",
-  },
-  {
-    name: "lldb",
-    what: "Makes Xcode and LLDB show FString, TArray, TObjectPtr and 30 other Unreal types as values.",
-    changes: "One marked line in ~/.lldbinit, after a backup",
-  },
-  {
-    name: "clangd",
-    what: "Sets up clangd for a project's C++, so VS Code or Neovim can complete and navigate Unreal code.",
-    changes: "Files in the project, after a backup",
-  },
-  {
-    name: "crash",
-    what: "Symbolicates Unreal crashes on a Mac, offline. It groups repeat crashes by signature.",
-    changes: "Nothing, and nothing is uploaded",
-  },
-  {
-    name: "refit",
-    what: "Finds out why a Windows-only plugin won't load on a Mac, and rebuilds it for Mac where the source allows.",
-    changes: "Plugin files in the project, after a backup",
-  },
-  {
-    name: "soundings",
-    what: "Reads a memreport or LLM CSV and shows where the memory goes. It compares the run with 8, 12 and 16 GB machines.",
-    changes: "Nothing",
-  },
-  {
-    name: "trim",
-    what: "Writes memory tiers for 8, 12 and 16 GB machines into a project's config. Run it with --undo to take them out.",
-    changes: "Config files in the project, after a backup",
-  },
+  { name: "doctor", what: "Check the machine and engine setup for common problems" },
+  { name: "xcode", what: "List installed Xcode versions, check each against the engine, and pin one per build" },
+  { name: "lldb", what: "Install LLDB formatters for Unreal types" },
+  { name: "clangd", what: "Generate compile_commands.json and a clangd config for a project" },
+  { name: "crash", what: "Symbolicate Unreal crash reports and group them by signature" },
+  { name: "refit", what: "Scan, patch and rebuild Windows-only plugins for macOS" },
+  { name: "soundings", what: "Report memory use from a memreport or LLM CSV" },
+  { name: "trim", what: "Add memory tiers for 8, 12 and 16 GB machines to a project's config" },
 ];
 
-const writeups = [
-  { href: `${blob}/docs/soundings/trim-third-person-m4-16gb.md`, cmd: "salvage trim", title: "on Epic's Third Person template, on a 16 GB M4 Mac" },
-  { href: `${blob}/docs/soundings/refit-ue58-mac.md`, cmd: "salvage refit", title: "on every plugin in Unreal Engine 5.8, and PSDImporter rebuilt for Mac" },
-  { href: `${blob}/docs/soundings/crash-symbolication-m4.md`, cmd: "salvage crash", title: "on real crashes from an Unreal C++ project" },
-  { href: `${blob}/docs/benchmark-recipe.md`, cmd: "", title: "Capturing memory runs you can compare" },
+const benchmarks = [
+  { href: `${blob}/docs/soundings/trim-third-person-m4-16gb.md`, cmd: "trim", title: "on the Third Person template" },
+  { href: `${blob}/docs/soundings/refit-ue58-mac.md`, cmd: "refit", title: "on Unreal Engine 5.8 plugins" },
+  { href: `${blob}/docs/soundings/crash-symbolication-m4.md`, cmd: "crash", title: "on real crash reports" },
 ];
 ---
 <Base>
@@ -66,66 +33,65 @@ const writeups = [
     <p class="muted">It is free and open source, under the MIT license.</p>
 
     <div class="prose">
-      <h2 id="install">Install</h2>
+      <h2 id="install">Installation</h2>
       <Install />
 
-      <h2 id="start">Start with doctor</h2>
+      <h2 id="requirements">Requirements</h2>
+      <ul>
+        <li>macOS on Apple silicon or Intel.</li>
+        <li>Unreal Engine 5.</li>
+        <li>Xcode, for <code>clangd</code>, <code>crash</code>, <code>lldb</code>, <code>refit build</code> and <code>xcode</code>.</li>
+      </ul>
       <p>
-        Run <code>salvage doctor</code> in your project's folder to see what to fix. It only reads your setup and
-        changes nothing. This is the output from a 16 GB M4 Mac with Unreal Engine 5.8.4.
+        <code>doctor</code> (6 of its 12 checks), <code>soundings</code>, <code>trim</code>, <code>clangd</code> and <code>refit scan</code>, <code>patch</code> and <code>check</code> also run on Windows and Linux.
       </p>
+
+      <h2 id="usage">Usage</h2>
+      <pre><code>salvage &lt;command&gt; [options]</code></pre>
+      <p>Run <code>salvage doctor</code> in a project folder to check the machine and engine for common problems:</p>
       <Terminal command="salvage doctor" output={doctor} />
+      <p>Run <code>salvage &lt;command&gt; --help</code> for the options of each command.</p>
 
       <h2 id="commands">Commands</h2>
-      <p>Each command has a page with its options, real output and what it has been tried on.</p>
       <div class="table-scroll">
         <table class="commands">
           <thead>
-            <tr><th scope="col">Command</th><th scope="col">What it does</th><th scope="col">What it changes</th></tr>
+            <tr><th scope="col">Command</th><th scope="col">Description</th></tr>
           </thead>
           <tbody>
             {commands.map((c) => (
               <tr>
-                <th scope="row"><a href={`/docs/${c.name}/`}><code>salvage {c.name}</code></a></th>
-                <td set:html={c.what.replace(/(--\w+|DEVELOPER_DIR|~\/\.lldbinit)/g, "<code>$1</code>")} />
-                <td class="changes" set:html={c.changes.replace(/(~\/\.lldbinit)/g, "<code>$1</code>")} />
+                <th scope="row"><a href={`/docs/${c.name}/`}><code>{c.name}</code></a></th>
+                <td set:html={c.what.replace(/(compile_commands\.json)/g, "<code>$1</code>")} />
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p>
-        On macOS and Windows, commands that need an engine find it on their own. They look at the project's engine association, then the
-        Epic Games Launcher's installs, then the default install folder. Otherwise, pass <code>--engine</code> with the
-        folder that contains <code>Engine/</code>, or set <code>SALVAGE_ENGINE</code> once.
-      </p>
-      <p>
-        Linux has no Launcher, so Salvage only finds a source build that the project's engine association names in <code>~/.config/Epic/UnrealEngine/Install.ini</code>. Otherwise, pass <code>--engine</code> or set <code>SALVAGE_ENGINE</code>.
+        <code>trim</code>, <code>clangd</code>, <code>refit patch</code> and <code>lldb install</code> back up any file
+        they change. <code>trim --undo</code>, <code>refit patch --undo</code> and <code>lldb uninstall</code> restore
+        the originals.
       </p>
 
-      <h2 id="limits">What to expect</h2>
+      <h3 id="engine">Engine discovery</h3>
       <p>
-        Salvage is an early release. It is tested on an M4 Mac with Unreal Engine 5.8.4, mostly on Epic's templates. Each command
-        page says what it has been tried on.
+        Commands that need an engine use the project's engine association, then the Epic Games Launcher's installs,
+        then the default install folder. On Linux, only source builds registered in <code>~/.config/Epic/UnrealEngine/Install.ini</code> are found. To choose an engine, pass <code>--engine &lt;path&gt;</code> (the folder that contains <code>Engine/</code>) or set <code>SALVAGE_ENGINE</code>.
       </p>
-      <p>
-        It also runs on Windows and Linux, where doctor runs the 6 checks that aren't Mac-specific. On Linux it has been run against Unreal Engine 5.9 built from source. The trim tiers and clangd are covered on Windows and Linux by unit tests only. <code>crash</code>, <code>xcode</code> and <code>refit build</code> need a Mac.
-      </p>
-      <p>
-        <code>doctor</code> and <code>soundings</code> only measure memory, and <code>trim</code> is the one that saves
-        it. On Epic's Third Person template on a 16 GB M4 Mac, its 8 GB tier took the game from 7,687 MB to 6,583 MB
-        with no change in frame rate.
-      </p>
-      <p>This repository contains no Unreal Engine source code or Epic content.</p>
 
-      <h2 id="docs">Docs</h2>
-      <p>The measurements behind the command pages are on GitHub:</p>
+      <h2 id="docs">Documentation</h2>
       <ul>
-        {writeups.map((w) => <li><a href={w.href}>{w.cmd && <><code>{w.cmd}</code> </>}{w.title}</a></li>)}
+        <li><a href={`${blob}/docs/benchmark-recipe.md`}>Capturing memory runs</a> for <code>soundings</code></li>
+        <li><a href={`${blob}/crates/salvage/lldb/README.md`}>LLDB formatters</a></li>
+        <li>
+          Benchmarks:
+          {benchmarks.map((b, i) => (
+            <>{i > 0 && ", "}<a href={b.href}><code>{b.cmd}</code> {b.title}</a></>
+          ))}
+        </li>
       </ul>
-      <p>
-        To report a problem, open an <a href={`${repo}/issues`}>issue</a>.
-      </p>
+      <p>Report bugs on the <a href={`${repo}/issues`}>issue tracker</a>.</p>
     </div>
   </div>
 </Base>

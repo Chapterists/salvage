@@ -20,7 +20,7 @@
       Nanite           404 MB  █▏                      6%  peak 410 MB
       and 7 more (--top to see them)
 
-  Worth a look
+  Large pools
     !  Textures is 1.8 GB, 27% of the total
        → Try r.Streaming.PoolSize. Texture streaming pool, in MB.
 

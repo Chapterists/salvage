@@ -25,9 +25,7 @@ const VERSION: &str = if env!("SALVAGE_COMMIT").is_empty() {
     concat!(env!("CARGO_PKG_VERSION"), " (", env!("SALVAGE_COMMIT"), ")")
 };
 
-/// The salvage command, from Salvage: Chapterists' open-source toolbox, the
-/// tools we use to make our stories. Checks, measurements and setup for
-/// Unreal Engine work.
+/// Unreal Engine tools for the Mac.
 #[derive(Parser)]
 #[command(name = "salvage", version = VERSION, propagate_version = true)]
 struct Cli {
@@ -1989,4 +1987,24 @@ fn usage_error(message: &str) -> ExitCode {
     let mut stderr = anstream::stderr();
     let _ = writeln!(stderr, "{} {message}", paint(BAD, "salvage:"));
     ExitCode::from(2)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::CommandFactory;
+
+    #[test]
+    fn the_cli_is_well_formed() {
+        Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn help_opens_with_the_about_line() {
+        let help = Cli::command().render_help().to_string();
+        assert!(
+            help.starts_with("Unreal Engine tools for the Mac\n"),
+            "{help}"
+        );
+    }
 }

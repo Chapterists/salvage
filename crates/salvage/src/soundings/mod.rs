@@ -172,7 +172,7 @@ impl Sounding {
         views
     }
 
-    /// Pools big enough to be worth a look, biggest first.
+    /// Pools large enough to flag, biggest first.
     pub fn oversized(&self) -> Vec<Flag> {
         let draft = self.draft().unwrap_or(0) as f64;
         let mut flags: Vec<Flag> = self
@@ -209,7 +209,7 @@ impl Sounding {
     }
 }
 
-/// A pool worth a look, with the setting most likely to shrink it.
+/// A flagged pool, with the setting most likely to shrink it.
 #[derive(Clone, Debug, Serialize)]
 pub struct Flag {
     pub view: View,

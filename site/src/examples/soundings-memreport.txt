@@ -33,7 +33,7 @@
       AnimSequence    148 MB  ▎                       1%  930 objects
       Material        6.6 MB                          0%  402 objects
 
-  Worth a look
+  Large pools
     !  Textures in memory is 1.8 GB, 18% of the total
        → Try r.Streaming.PoolSize. Texture streaming pool, in MB.
     !  Render target pool is 1.2 GB, 12% of the total

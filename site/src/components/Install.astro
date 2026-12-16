@@ -1,16 +1,17 @@
 ---
-// How to get the salvage command. This is the one place on the site that says
-// how to install it: change it (and the README's "Get it" section) with each
+// How to install the salvage command. This is the one place on the site that
+// says how: change it (and the README's Installation section) with each
 // release. Releases are per tool; this command's are tagged cli-v*.
 const version = "0.1.0";
 const tag = `cli-v${version}`;
-const release = `https://github.com/Chapterists/salvage/releases/tag/${tag}`;
+const releases = "https://github.com/Chapterists/salvage/releases";
 const mac = `salvage-${version}-macos-universal`;
 ---
+<h3>Prebuilt binaries</h3>
 <p>
-  Download Salvage {version} from the <a href={release}>release page</a>. On a Mac, these commands download the
-  universal binary, check it against <code>SHA256SUMS</code> and put it in <code>~/.local/bin</code>:
+  Archives for macOS (universal), Windows (x86_64) and Linux (x86_64) are on the <a href={releases}>releases page</a>, with a <code>SHA256SUMS</code> file. The macOS binary is signed and notarized.
 </p>
+<p>On macOS:</p>
 <pre><code>{`base=https://github.com/Chapterists/salvage/releases/download/${tag}
 curl -LO $base/${mac}.tar.gz
 curl -LO $base/SHA256SUMS
@@ -20,25 +21,17 @@ mkdir -p ~/.local/bin
 mv ${mac}/salvage ~/.local/bin/
 `}salvage --version</code></pre>
 <p>
-  If your shell can't find <code>salvage</code>, add <code>export PATH="$HOME/.local/bin:$PATH"</code> to <code>~/.zshrc</code> and open a new terminal.
-</p>
-<p>
-  The <a href={release}>release page</a> also has archives for Windows x86_64 and Linux x86_64. Check them against
-  the same <code>SHA256SUMS</code>.
+  If <code>~/.local/bin</code> is not on your <code>PATH</code>, add <code>export PATH="$HOME/.local/bin:$PATH"</code> to <code>~/.zshrc</code>.
 </p>
 
-<h3>Build from source</h3>
-<p>
-  You need Git and a stable Rust toolchain. <a href="https://rustup.rs">rustup.rs</a> installs one.
-</p>
+<h3>Building from source</h3>
+<p>Building requires Git and a stable Rust toolchain (<a href="https://rustup.rs">rustup.rs</a>).</p>
 <pre><code>git clone https://github.com/Chapterists/salvage.git
 cd salvage
 cargo install --locked --path crates/salvage</code></pre>
-<p>
-  That puts <code>salvage</code> in <code>~/.cargo/bin</code>.
-</p>
+<p>This installs <code>salvage</code> to <code>~/.cargo/bin</code>.</p>
 
-<h3>Remove it</h3>
+<h3 id="uninstall">Uninstall</h3>
 <p>
-  First run <code>salvage lldb uninstall</code> if you installed the debugger formatters. Then delete the binary, or run <code>cargo uninstall salvage</code> if you built it from source.
+  If you installed the LLDB formatters, run <code>salvage lldb uninstall</code> first. Then delete the <code>salvage</code> binary, or run <code>cargo uninstall salvage</code> if you built it from source.
 </p>

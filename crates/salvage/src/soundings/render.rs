@@ -177,7 +177,7 @@ pub fn render_report(
 
     if !flags.is_empty() {
         let _ = writeln!(out);
-        let _ = writeln!(out, "  {}", paint(BOLD, "Worth a look"));
+        let _ = writeln!(out, "  {}", paint(BOLD, "Large pools"));
         for flag in &flags {
             let share = flag
                 .share

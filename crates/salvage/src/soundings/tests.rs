@@ -247,7 +247,7 @@ fn report_reads_well_in_a_terminal() {
         "Headline numbers",
         "GPU resources by system",
         "Biggest object classes",
-        "Worth a look",
+        "Large pools",
     ] {
         assert!(text.contains(heading), "missing {heading}");
     }
