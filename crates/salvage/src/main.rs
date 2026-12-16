@@ -71,7 +71,7 @@ enum Command {
 
     /// Read a memreport or LLM CSV and see where the memory goes.
     ///
-    /// With one capture, shows the draft (peak process memory), how it sits
+    /// With one capture, shows peak process memory, how it sits
     /// against 8, 12 and 16 GB machines, each system's share, and the pools
     /// worth trimming. With two, shows what changed from the first to the
     /// second. See docs/benchmark-recipe.md for how to capture runs.
@@ -604,7 +604,7 @@ fn run_lldb(command: LldbCommand) -> ExitCode {
     }
     out += "\n";
     out += if installing {
-        "  Restart LLDB or Xcode to pick them up. FString, TSharedPtr, TObjectPtr, FText and\n  friends will show their values.\n\n"
+        "  Restart LLDB or Xcode to pick them up. FString, TSharedPtr, TObjectPtr, FText and\n  other Unreal types will show their values.\n\n"
     } else {
         "  Restart LLDB or Xcode for it to take effect.\n\n"
     };

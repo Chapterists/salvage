@@ -22,7 +22,7 @@ const sample = "The sample capture from Salvage's own tests: a made-up level cal
   title="salvage soundings"
   command
   summary="Reads a memory capture from an Unreal game and shows where the memory goes. It measures the run against 8, 12 and 16 GB machines and changes nothing."
-  description="How to run salvage soundings on a memreport or LLM CSV, and how to read the draft, the targets and the pools."
+  description="How to run salvage soundings on a memreport or LLM CSV, and how to read the memory total, the targets and the pools."
 >
   <div class="section">
     <h2>What it reads</h2>
@@ -47,21 +47,21 @@ const sample = "The sample capture from Salvage's own tests: a made-up level cal
     <p>Read it top to bottom:</p>
     <ul>
       <li>
-        <strong>Draft</strong> is the number the run is judged by: its peak process memory, or its memory at capture
+        <strong>Memory</strong> is the number the run is judged by: its peak process memory, or its memory at capture
         time when there's no peak. For an LLM CSV, it's the peak of the total column.
       </li>
       <li>
         <strong>Against smaller machines</strong> takes each machine size, keeps 25% back for the operating system
-        and everything else, and compares the draft with what's left. An 8 GB machine leaves a 6 GB budget. Each row
+        and everything else, and compares the run's memory with what's left. An 8 GB machine leaves a 6 GB budget. Each row
         says how much to trim to fit, or how much is spare.
       </li>
       <li>
         <strong>The pools</strong> come in views: headline totals, GPU resources by system, LLM tags and object
         classes. Views overlap, because a texture is an object, a GPU resource and a texture all at once. Compare
-        pools within a view and never add views together. The percentages are shares of the draft.
+        pools within a view and never add views together. The percentages are shares of the total.
       </li>
       <li>
-        <strong>Worth a look</strong> flags GPU systems and LLM tags of 1 GB or more, or 15% of the draft or more,
+        <strong>Worth a look</strong> flags GPU systems and LLM tags of 1 GB or more, or 15% of the total or more,
         with the setting that usually sizes them. Headline totals are flagged too when a setting sizes them, such as
         textures and the render target pool.
       </li>
@@ -101,7 +101,7 @@ const sample = "The sample capture from Salvage's own tests: a made-up level cal
     <Terminal command="salvage soundings --top 6 LLM_harbor.csv" output={llm} caption={sample} />
     <p>
       The LLM CSV only counts memory LLM tracked. The <code>LLMPlatform_*.csv</code> from the same run also counts what
-      LLM can't attribute, so its draft is the bigger and more honest total.
+      LLM can't attribute, so its total is the bigger and more honest one.
     </p>
 
     <h2>Options</h2>

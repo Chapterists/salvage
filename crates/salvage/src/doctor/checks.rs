@@ -574,7 +574,7 @@ fn ram(ctx: &Context) -> Check {
     let check = check.pass(total);
     if memory.total < RAM_RECOMMENDED {
         return check.detail(format!(
-            "Below Epic's recommended {}. Salvage is built for machines like this one.",
+            "Below the {} Epic recommends.",
             bytes(RAM_RECOMMENDED)
         ));
     }
@@ -626,7 +626,7 @@ fn lldbinit(ctx: &Context) -> Check {
         .collect();
     if files.is_empty() {
         return check
-            .warn("Missing, so FString, TSharedPtr, TObjectPtr and friends show up as raw memory in the debugger")
+            .warn("Missing, so FString, TSharedPtr, TObjectPtr and other Unreal types show up as raw memory in the debugger")
             .fix(install("Install Salvage's Unreal formatters (adds one marked line):"));
     }
     let imports: Vec<Import> = files
@@ -666,7 +666,7 @@ fn lldbinit(ctx: &Context) -> Check {
             ));
     }
     check
-        .warn("Doesn't load any Unreal formatters, so FString, TSharedPtr, TObjectPtr and friends show up as raw memory")
+        .warn("Doesn't load any Unreal formatters, so FString, TSharedPtr, TObjectPtr and other Unreal types show up as raw memory")
         .fix(install("Install Salvage's Unreal formatters (backs up your file, adds one marked line):"))
 }
 

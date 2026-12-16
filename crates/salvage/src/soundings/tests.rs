@@ -238,7 +238,7 @@ fn report_reads_well_in_a_terminal() {
     let text = strip(&render_report(&run, &DEFAULT_TARGETS_GB, 25, 100, 10));
     assert!(text.contains("salvage soundings  harbor-before.memreport"));
     assert!(
-        text.contains("Draft  10.1 GB at peak (9.4 GB at capture)"),
+        text.contains("Memory  10.1 GB at peak (9.4 GB at capture)"),
         "{text}"
     );
     assert!(text.contains("✗    8 GB  budget 6 GB"), "{text}");
@@ -252,7 +252,7 @@ fn report_reads_well_in_a_terminal() {
         assert!(text.contains(heading), "missing {heading}");
     }
     assert!(text.contains("Try r.Streaming.PoolSize."));
-    assert!(text.contains("To ride under 12 GB, trim 1.1 GB."), "{text}");
+    assert!(text.contains("To fit 12 GB, trim 1.1 GB."), "{text}");
     assert!(
         text.lines().all(|l| l == l.trim_end()),
         "no trailing spaces"
@@ -277,7 +277,7 @@ fn diff_reads_well_in_a_terminal() {
     let text = strip(&render_diff(&diff, &DEFAULT_TARGETS_GB, 25, 100, 10));
     assert!(text.contains("harbor-before.memreport → harbor-after.memreport"));
     assert!(
-        text.contains("Draft  10.1 GB → 7.5 GB at peak   −2.6 GB"),
+        text.contains("Memory  10.1 GB → 7.5 GB at peak   −2.6 GB"),
         "{text}"
     );
     assert!(
@@ -286,7 +286,7 @@ fn diff_reads_well_in_a_terminal() {
     );
     assert!(text.contains("DistanceFields") && text.contains("gone"));
     assert!(
-        text.contains("2.6 GB lighter than before. Now fits 12 GB, 16 GB."),
+        text.contains("2.6 GB less than before. Now fits 12 GB, 16 GB."),
         "{text}"
     );
     assert!(
@@ -327,7 +327,7 @@ fn the_verdict_wraps_to_the_terminal_width() {
     let lines: Vec<&str> = text.lines().collect();
     let start = lines
         .iter()
-        .position(|l| l.contains("To ride under 12 GB"))
+        .position(|l| l.contains("To fit 12 GB"))
         .expect("verdict shown");
     let verdict: Vec<&str> = lines[start..]
         .iter()
@@ -346,7 +346,7 @@ fn the_verdict_wraps_to_the_terminal_width() {
         .join(" ");
     assert_eq!(
         joined,
-        "To ride under 12 GB, trim 1.1 GB. Biggest levers: Textures in memory (1.8 GB), Render target pool (1.2 GB)."
+        "To fit 12 GB, trim 1.1 GB. Biggest levers: Textures in memory (1.8 GB), Render target pool (1.2 GB)."
     );
 }
 

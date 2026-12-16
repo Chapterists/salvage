@@ -80,7 +80,7 @@ pub fn render_report(
     let _ = writeln!(out);
     match draft_line(sounding) {
         Some(line) => {
-            let _ = writeln!(out, "  {}  {line}", paint(BOLD, "Draft"));
+            let _ = writeln!(out, "  {}  {line}", paint(BOLD, "Memory"));
             if sounding.kind == super::Kind::Llm {
                 let note = "Memory LLM tracked. The LLMPlatform CSV from the same run also counts what LLM can't see.";
                 for line in ui::wrap(note, width.saturating_sub(9)) {
@@ -94,7 +94,7 @@ pub fn render_report(
                 "  {}",
                 paint(
                     WARN,
-                    "No process memory total in this capture, so there's no draft to measure."
+                    "No process memory total in this capture, so there's nothing to measure."
                 )
             );
         }
@@ -181,7 +181,7 @@ pub fn render_report(
         for flag in &flags {
             let share = flag
                 .share
-                .map(|s| format!(", {:.0}% of the draft", s * 100.0))
+                .map(|s| format!(", {:.0}% of the total", s * 100.0))
                 .unwrap_or_default();
             let _ = writeln!(
                 out,
@@ -247,7 +247,7 @@ pub fn render_diff(
             let _ = writeln!(
                 out,
                 "  {}  {} → {}{what}   {}",
-                paint(BOLD, "Draft"),
+                paint(BOLD, "Memory"),
                 bytes(before),
                 bytes(after),
                 delta_text(delta)
@@ -259,7 +259,7 @@ pub fn render_diff(
                 "  {}",
                 paint(
                     WARN,
-                    "One of these captures has no process memory total, so the drafts can't be compared."
+                    "One of these captures has no process memory total, so the two can't be compared."
                 )
             );
         }
@@ -335,9 +335,9 @@ pub fn render_diff(
 
     let _ = writeln!(out);
     let summary = match diff.draft_delta() {
-        Some(d) if d < 0 => format!("{} lighter than before.", bytes(d.unsigned_abs())),
-        Some(d) if d > 0 => format!("{} heavier than before.", bytes(d.unsigned_abs())),
-        Some(_) => "Same draft as before.".to_string(),
+        Some(d) if d < 0 => format!("{} less than before.", bytes(d.unsigned_abs())),
+        Some(d) if d > 0 => format!("{} more than before.", bytes(d.unsigned_abs())),
+        Some(_) => "Same memory as before.".to_string(),
         None => String::new(),
     };
     let fits = after_targets
@@ -425,8 +425,7 @@ fn target_state_text(target: &Target) -> String {
 /// The closing line, unstyled, with the style for the whole of it.
 fn verdict(targets: &[Target], flags: &[Flag]) -> (String, Option<anstyle::Style>) {
     if targets.is_empty() {
-        let text =
-            "Capture with memreport or -llmcsv to get a draft; see docs/benchmark-recipe.md.";
+        let text = "Capture with memreport or -llmcsv to get a memory total; see docs/benchmark-recipe.md.";
         return (text.to_string(), None);
     }
     let Some(nearest) = targets
@@ -456,7 +455,7 @@ fn verdict(targets: &[Target], flags: &[Flag]) -> (String, Option<anstyle::Style
         format!(" Biggest levers: {}.", levers.join(", "))
     };
     let text = format!(
-        "To ride under {} GB, trim {}.{start}",
+        "To fit {} GB, trim {}.{start}",
         nearest.machine_gb,
         bytes(nearest.trim)
     );
