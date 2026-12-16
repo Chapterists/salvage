@@ -106,7 +106,28 @@ salvage clangd --vscode --refresh  # after adding source files or changing Build
 
 #### Get it
 
-There's no release yet, so build it from source. You need Git and a stable Rust toolchain ([rustup.rs](https://rustup.rs)).
+Download salvage 0.1.0 from the [cli-v0.1.0 release](https://github.com/Chapterists/salvage/releases/tag/cli-v0.1.0). On a Mac, this downloads the universal binary, checks it against `SHA256SUMS` and puts it in `~/.local/bin`:
+
+```sh
+base=https://github.com/Chapterists/salvage/releases/download/cli-v0.1.0
+curl -LO $base/salvage-0.1.0-macos-universal.tar.gz
+curl -LO $base/SHA256SUMS
+shasum -a 256 -c SHA256SUMS --ignore-missing
+tar xzf salvage-0.1.0-macos-universal.tar.gz
+mkdir -p ~/.local/bin
+mv salvage-0.1.0-macos-universal/salvage ~/.local/bin/
+salvage --version
+```
+
+If your shell can't find `salvage`, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` and open a new terminal.
+
+The macOS binary isn't signed or notarized yet. Downloads made with `curl` run as they are. If you downloaded it in a browser, run `xattr -d com.apple.quarantine ~/.local/bin/salvage` once.
+
+The [release page](https://github.com/Chapterists/salvage/releases/tag/cli-v0.1.0) also has archives for Windows x86_64 and Linux x86_64. Check them against the same `SHA256SUMS`.
+
+##### Build from source
+
+You need Git and a stable Rust toolchain ([rustup.rs](https://rustup.rs)).
 
 ```sh
 git clone https://github.com/Chapterists/salvage.git
@@ -114,13 +135,15 @@ cd salvage
 cargo install --locked --path crates/salvage   # puts salvage in ~/.cargo/bin
 ```
 
-Or run it from the repository without installing: `cargo run -p salvage -- doctor`. To remove it, run `salvage lldb uninstall` if you installed the formatters, then `cargo uninstall salvage`.
+Or run it from the repository without installing: `cargo run -p salvage -- doctor`.
 
-Once there's a release, prebuilt binaries for macOS, Windows and Linux will be on the [Releases page](https://github.com/Chapterists/salvage/releases), tagged `cli-v<version>`, with checksums. The macOS binary won't be signed at first; the release notes show how to clear the quarantine flag.
+##### Remove it
+
+First run `salvage lldb uninstall` if you installed the formatters. Then delete the binary, or run `cargo uninstall salvage` if you built it from source.
 
 ## Status
 
-Early. One tool is in the box, with no release yet. `doctor` and `soundings` are how we find what to fix and check the fixes; neither cuts memory use by itself. `trim` is the first tool that does, and its measurements so far are in [docs/soundings](docs/soundings/).
+Early. One tool is in the box, and its first release is [cli-v0.1.0](https://github.com/Chapterists/salvage/releases/tag/cli-v0.1.0). `doctor` and `soundings` are how we find what to fix and check the fixes; neither cuts memory use by itself. `trim` is the first tool that does, and its measurements so far are in [docs/soundings](docs/soundings/).
 
 ## Contributing
 
