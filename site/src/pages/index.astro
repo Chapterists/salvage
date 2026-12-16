@@ -3,6 +3,36 @@ import Base from "../layouts/Base.astro";
 import Install from "../components/Install.astro";
 import Terminal from "../components/Terminal.astro";
 import doctor from "../examples/doctor.txt?raw";
+import { SITE, REPO, RELEASES, ORGANIZATION_ID, DESCRIPTION, VERSION } from "../lib/site";
+
+const publisher = { "@id": ORGANIZATION_ID };
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE}/#app`,
+      name: "Salvage",
+      applicationCategory: "DeveloperApplication",
+      operatingSystem: "macOS, Windows, Linux",
+      softwareVersion: VERSION,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      license: "https://opensource.org/licenses/MIT",
+      downloadUrl: RELEASES,
+      url: `${SITE}/`,
+      sameAs: REPO,
+      description: DESCRIPTION,
+      publisher,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE}/#website`,
+      name: "Salvage",
+      url: `${SITE}/`,
+      publisher,
+    },
+  ],
+};
 
 const repo = "https://github.com/Chapterists/salvage";
 const blob = `${repo}/blob/main`;
@@ -25,7 +55,7 @@ const benchmarks = [
   { href: `${blob}/docs/soundings/crash-symbolication-m4.md`, cmd: "crash", title: "on real crash reports" },
 ];
 ---
-<Base>
+<Base jsonLd={jsonLd}>
   <div class="wrap">
     <p class="kicker">A Chapterists tool</p>
     <h1>Salvage</h1>
@@ -48,7 +78,7 @@ const benchmarks = [
         <li>Ships as a single binary for macOS, Windows and Linux.</li>
       </ul>
 
-      <h2 id="install">Installation</h2>
+      <h2 id="installation">Installation</h2>
       <Install />
 
       <h2 id="requirements">Requirements</h2>

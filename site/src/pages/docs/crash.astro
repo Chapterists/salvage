@@ -1,5 +1,6 @@
 ---
 import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
 import Terminal from "../../components/Terminal.astro";
 import output from "../../examples/crash.txt?raw";
 import listOutput from "../../examples/crash-list.txt?raw";
@@ -137,8 +138,9 @@ salvage crash list                              <span class="c"># this project's
       <li>For crashes from players' machines, use a crash-reporting service such as <a href={SENTRY}>Sentry</a> or <a href={BUGSPLAT}>BugSplat</a> with Unreal's CrashReportClient.</li>
     </ul>
 
-    <h2>See also</h2>
-    <p><a href={SOUNDING}>Benchmark: <code>salvage crash</code> on real crash reports</a>, <a href="/#install">Installation</a></p>
+    <SeeAlso current="crash">
+      <p><a href={SOUNDING}>Benchmark: <code>salvage crash</code> on real crash reports</a></p>
+    </SeeAlso>
   </div>
 </Page>
 <style>

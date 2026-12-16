@@ -1,5 +1,6 @@
 ---
 import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
 import Terminal from "../../components/Terminal.astro";
 import { SOUNDING_HREF } from "../../lib/trim-sounding";
 import dryRun from "../../examples/trim-dry-run.txt?raw";
@@ -254,10 +255,9 @@ salvage trim --undo [--project &lt;PATH&gt;] [--dry-run]</code></pre>
       <li>The editor preset is not yet measured.</li>
     </ul>
 
-    <h2>See also</h2>
-    <p>
-      <a href={SOUNDING_HREF}>Benchmark: <code>salvage trim</code> on the Third Person template</a>, <a href="/docs/soundings/"><code>salvage soundings</code></a>, <a href="/#install">Installation</a>
-    </p>
+    <SeeAlso current="trim">
+      <p><a href={SOUNDING_HREF}>Benchmark: <code>salvage trim</code> on the Third Person template</a></p>
+    </SeeAlso>
   </div>
 </Page>
 

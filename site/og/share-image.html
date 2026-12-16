@@ -1,0 +1,51 @@
+<!doctype html>
+<!--
+  Source for public/images/og.png, the 1200x630 share image every page uses.
+  Render it in a browser at 1200x630 with device scale 1 and save a PNG.
+  Quarto loads from chapterists.com (never commit the font); a browser that
+  is not on salvage.chapterists.com needs that request's CORS header relaxed.
+  The sign-off is ../public/images/signoff-ink.svg, recolored to #F1ECE0.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {
+    font-family: "Quarto";
+    font-weight: 500;
+    src: url("https://chapterists.com/fonts/quarto-500.woff2") format("woff2");
+  }
+  html, body { margin: 0; }
+  body {
+    width: 1200px;
+    height: 630px;
+    background: #000b09;
+    color: #f1ece0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 56px;
+  }
+  h1 {
+    font-family: "Quarto", Georgia, serif;
+    font-weight: 500;
+    font-size: 168px;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .signoff {
+    width: 480px;
+    aspect-ratio: 2049.89 / 190;
+    background: #f1ece0;
+    -webkit-mask: url("../public/images/signoff-ink.svg") center / contain no-repeat;
+    mask: url("../public/images/signoff-ink.svg") center / contain no-repeat;
+  }
+</style>
+</head>
+<body>
+  <h1>Salvage</h1>
+  <div class="signoff" role="img" aria-label="From the desk of Chapterists"></div>
+</body>
+</html>

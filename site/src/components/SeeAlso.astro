@@ -1,0 +1,22 @@
+---
+// The See also block at the end of every command page: related links passed
+// in the slot, then the other commands and the install instructions.
+import { COMMANDS } from "../lib/site";
+
+interface Props {
+  /** The page's own command, left out of the list. */
+  current: (typeof COMMANDS)[number];
+}
+const { current } = Astro.props;
+const others = COMMANDS.filter((name) => name !== current);
+---
+<h2 id="see-also">See also</h2>
+<slot />
+<p>
+  {others.map((name) => (
+    <>
+      <a href={`/docs/${name}/`}><code>salvage {name}</code></a>,{" "}
+    </>
+  ))}
+  <a href="/#installation">Installation</a>
+</p>

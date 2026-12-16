@@ -1,5 +1,6 @@
 ---
 import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
 import Terminal from "../../components/Terminal.astro";
 import first from "../../examples/clangd-first.txt?raw";
 import refresh from "../../examples/clangd-refresh.txt?raw";
@@ -126,9 +127,11 @@ const trimmed = "UnrealBuildTool's log is shortened where marked ..., with paths
       <li>Generating the database and indexing take longer on large projects.</li>
     </ul>
 
-    <h2>See also</h2>
-    <p>
-      <a href="https://github.com/boocs/unreal-clangd">unreal-clangd</a> (VS Code extension), <a href="https://github.com/mbwilding/UnrealEngine.nvim">UnrealEngine.nvim</a> (Neovim plugin), <a href="/docs/lldb/"><code>salvage lldb</code></a>, <a href="/#install">Installation</a>
-    </p>
+    <SeeAlso current="clangd">
+      <p>
+        <a href="https://github.com/boocs/unreal-clangd">unreal-clangd</a> (VS Code extension),
+        <a href="https://github.com/mbwilding/UnrealEngine.nvim">UnrealEngine.nvim</a> (Neovim plugin)
+      </p>
+    </SeeAlso>
   </div>
 </Page>

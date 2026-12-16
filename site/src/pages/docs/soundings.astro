@@ -1,5 +1,6 @@
 ---
 import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
 import Terminal from "../../components/Terminal.astro";
 import one from "../../examples/soundings-memreport.txt?raw";
 import two from "../../examples/soundings-diff.txt?raw";
@@ -113,11 +114,11 @@ const sample = "Sample capture from the test fixtures.";
       For one capture, <code>--json</code> prints the parsed capture with <code>draft</code>, <code>targets</code> and <code>oversized</code>. For two, it prints <code>before</code>, <code>after</code>, <code>changes</code> and <code>draft_delta</code>. Sizes are in bytes. <code>schema</code> is the format version.
     </p>
 
-    <h2>See also</h2>
-    <ul>
-      <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/memory-insights-in-unreal-engine">Memory Insights</a>, for allocation-level detail with call stacks. Requires <code>-trace=default,memory</code> at launch.</li>
-      <li><a href="https://github.com/cignoir/memreport-insights">memreport-insights</a>, for interactive memreport charts in a browser.</li>
-      <li><a href="/docs/trim/"><code>salvage trim</code></a>, <a href="/#install">Installation</a></li>
-    </ul>
+    <SeeAlso current="soundings">
+      <ul>
+        <li><a href="https://dev.epicgames.com/documentation/en-us/unreal-engine/memory-insights-in-unreal-engine">Memory Insights</a>, for allocation-level detail with call stacks. Requires <code>-trace=default,memory</code> at launch.</li>
+        <li><a href="https://github.com/cignoir/memreport-insights">memreport-insights</a>, for interactive memreport charts in a browser.</li>
+      </ul>
+    </SeeAlso>
   </div>
 </Page>

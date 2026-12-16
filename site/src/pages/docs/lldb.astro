@@ -1,5 +1,6 @@
 ---
 import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
 import Terminal from "../../components/Terminal.astro";
 import install from "../../examples/lldb-install.txt?raw";
 import uninstall from "../../examples/lldb-uninstall.txt?raw";
@@ -90,7 +91,6 @@ salvage lldb uninstall</code></pre>
       of errors. CI tests each formatter on macOS against both the game and editor layouts of <code>FName</code>.
     </p>
 
-    <h2>See also</h2>
-    <p><a href="/docs/doctor/"><code>salvage doctor</code></a>, <a href="/docs/clangd/"><code>salvage clangd</code></a>, <a href="/#install">Installation</a></p>
+    <SeeAlso current="lldb" />
   </div>
 </Page>

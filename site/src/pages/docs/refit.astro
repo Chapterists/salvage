@@ -1,5 +1,6 @@
 ---
 import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
 import Terminal from "../../components/Terminal.astro";
 import { REFIT_SOUNDING_HREF } from "../../lib/refit-sounding";
 import scanEngine from "../../examples/refit-scan-engine.txt?raw";
@@ -143,10 +144,9 @@ salvage refit check &lt;PACKAGE&gt; [--log &lt;FILE&gt;] [--json]</code></pre>
       <li>Rebuilt plugins remain under their original license.</li>
     </ul>
 
-    <h2>See also</h2>
-    <p>
-      <a href={REFIT_SOUNDING_HREF}>Benchmark: scanning the engine plugins and porting PSDImporter</a>, <a href="/docs/doctor/"><code>salvage doctor</code></a>, <a href="/#install">Installation</a>
-    </p>
+    <SeeAlso current="refit">
+      <p><a href={REFIT_SOUNDING_HREF}>Benchmark: scanning the engine plugins and porting PSDImporter</a></p>
+    </SeeAlso>
   </div>
 </Page>
 <style>

@@ -1,5 +1,6 @@
 ---
 import Page from "../../layouts/Page.astro";
+import SeeAlso from "../../components/SeeAlso.astro";
 import Terminal from "../../components/Terminal.astro";
 import output from "../../examples/xcode.txt?raw";
 import wrapper from "../../examples/xcode-wrapper.sh.txt?raw";
@@ -127,8 +128,9 @@ xcodes install 26.1.1</code></pre>
       verdict and Metal checks, the current developer directory, the pick, and the version to install.
     </p>
 
-    <h2>See also</h2>
-    <p><a href="/docs/doctor/"><code>salvage doctor</code></a>, <a href={XCODES}>xcodes</a>, <a href="/#install">Installation</a></p>
+    <SeeAlso current="xcode">
+      <p><a href={XCODES}>xcodes</a>, for installing Xcode versions</p>
+    </SeeAlso>
   </div>
 </Page>
 <style>
