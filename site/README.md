@@ -39,7 +39,7 @@ CI builds the site on every pull request that touches it (`.github/workflows/sit
 
 - **Few pages.** The home page and one page per command. Longer write-ups stay in `docs/` on GitHub and the site links to them.
 - **Colors:** dark only, as on chapterists.com: paper ink (`#F1ECE0`) on `#000B09`, at 100% for text, 86% for labels, 72% for secondary text, 50% for faint text and 15% for rules. Links are ink with a 1 px underline at 55% that goes full on hover. There is no accent color.
-- **Type:** Lora (SIL Open Font License) for reading and headings, 19 px on desktop and 18 px on phones, and IBM Plex Mono (SIL Open Font License) for commands and output. No text under 13 px.
+- **Type:** Quarto for headings, loaded from chapterists.com under Chapterists' license (never commit Quarto files; Georgia shows until it loads). Lora (SIL Open Font License) for reading, 19 px on desktop and 18 px on phones, and IBM Plex Mono (SIL Open Font License) for commands and output. No text under 13 px.
 - **No decoration.** No illustrations or icons. The only marks are the lighthouse in the header and the sign-off at the foot of every page.
-- **Content-Security-Policy:** every page carries one in a `<meta>` tag, with hashes Astro works out at build time (`security.csp` in `astro.config.mjs`), and `public/_headers` adds `frame-ancestors`. Scripts, styles, fonts and images all have to come from the site itself.
+- **Content-Security-Policy:** every page carries one in a `<meta>` tag, with hashes Astro works out at build time (`security.csp` in `astro.config.mjs`), and `public/_headers` adds `frame-ancestors`. Scripts, styles and images have to come from the site itself; fonts may also come from chapterists.com, for Quarto.
 - **Copy:** plain and specific, one idea per sentence, sentence case, American spelling, no em dashes. Never describe something as available before it ships.

@@ -4,7 +4,8 @@
  * Dark only: paper ink (#F1ECE0) on #000B09, at 100% for text, 86% for
  * labels, 72% for secondary text, 50% for faint text and 15% for rules.
  *
- * Type: Lora for reading and headings, IBM Plex Mono for commands and output.
+ * Type: Quarto for headings, Lora for reading, IBM Plex Mono for commands and
+ * output.
  * Nothing is set under 13 px. Lora and Plex Mono are self-hosted, each with its
  * license, in public/fonts/.
  */
@@ -29,6 +30,22 @@
   font-weight: 600;
   font-display: swap;
   src: url("/fonts/lora/lora-latin-600-normal.woff2") format("woff2");
+}
+/* Quarto, for headings, is served by chapterists.com under Chapterists'
+   license. It is never committed here. Until it loads, Georgia shows. */
+@font-face {
+  font-family: "Quarto";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("https://chapterists.com/fonts/quarto-600.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Quarto";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("https://chapterists.com/fonts/quarto-500.woff2") format("woff2");
 }
 @font-face {
   font-family: "IBM Plex Mono";
@@ -60,6 +77,7 @@
   --code-bg-solid: #0f1916; /* --code-bg over --bg, as one color */
 
   --font-body: "Lora", Georgia, serif;
+  --font-head: "Quarto", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* About 34em of body text, and wide enough for 80 columns of output. */
@@ -131,7 +149,7 @@ a:hover {
 h1,
 h2,
 h3 {
-  font-family: var(--font-body);
+  font-family: var(--font-head);
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
