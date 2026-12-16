@@ -106,7 +106,7 @@ salvage clangd --vscode --refresh  # after adding source files or changing Build
 
 #### Get it
 
-Download salvage 0.1.0 from the [cli-v0.1.0 release](https://github.com/Chapterists/salvage/releases/tag/cli-v0.1.0). On a Mac, this downloads the universal binary, checks it against `SHA256SUMS` and puts it in `~/.local/bin`:
+Download salvage 0.1.0 from the [cli-v0.1.0 release](https://github.com/Chapterists/salvage/releases/tag/cli-v0.1.0). On a Mac, these commands download the universal binary, check it against `SHA256SUMS` and put it in `~/.local/bin`:
 
 ```sh
 base=https://github.com/Chapterists/salvage/releases/download/cli-v0.1.0
@@ -120,8 +120,6 @@ salvage --version
 ```
 
 If your shell can't find `salvage`, add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` and open a new terminal.
-
-The macOS binary isn't signed or notarized yet. Downloads made with `curl` run as they are. If you downloaded it in a browser, run `xattr -d com.apple.quarantine ~/.local/bin/salvage` once.
 
 The [release page](https://github.com/Chapterists/salvage/releases/tag/cli-v0.1.0) also has archives for Windows x86_64 and Linux x86_64. Check them against the same `SHA256SUMS`.
 
