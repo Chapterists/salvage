@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+    Instruments package for the os_signpost intervals Unreal Engine emits on
+    Apple platforms. Build it with:
+
+        xcrun instrumentbuilder -i UnrealSignposts.instrpkg -o UnrealSignposts.instrdst
+
+    Unreal sends every named event (SCOPED_NAMED_EVENT, and cycle stats when
+    stats.NamedEvents is on) as an interval on subsystem
+    "com.epicgames.namedevents", category "PointsOfInterest", signpost name
+    "NamedEvent", with the event's name as the whole message ("%s"). It does
+    this only while the console variable Apple.InstrumentsEvents is 1, in
+    Debug and Development builds. See README.md.
+-->
+<package>
+    <id>com.chapterists.salvage.unreal-signposts</id>
+    <version>0.1.0</version>
+    <title>Unreal Signposts</title>
+    <owner>
+        <name>Salvage</name>
+    </owner>
+
+    <!-- MARK: Schemas -->
+
+    <!-- Every named event, on every thread. -->
+    <os-signpost-interval-schema>
+        <id>unreal-named-event</id>
+        <title>Unreal Named Event</title>
+        <subsystem>"com.epicgames.namedevents"</subsystem>
+        <category>"PointsOfInterest"</category>
+        <name>"NamedEvent"</name>
+        <start-pattern>
+            <message>?label</message>
+            <thread>?thread</thread>
+        </start-pattern>
+        <column>
+            <mnemonic>event</mnemonic>
+            <title>Event</title>
+            <type>string</type>
+            <expression>?label</expression>
+        </column>
+        <column>
+            <mnemonic>thread</mnemonic>
+            <title>Thread</title>
+            <type>thread</type>
+            <expression>?thread</expression>
+        </column>
+        <!-- Nesting is laid out per thread, so each thread's lane stacks
+             its own scopes instead of sharing rows with every other thread. -->
+        <open-interval-template>
+            <mnemonic>event</mnemonic>
+            <expression>?label</expression>
+            <mnemonic>thread</mnemonic>
+            <expression>?thread</expression>
+            <defines-layout-scope>true</defines-layout-scope>
+        </open-interval-template>
+    </os-signpost-interval-schema>
+
+    <!-- Game thread frames: the engine loop's tick, one per frame. -->
+    <os-signpost-interval-schema>
+        <id>unreal-game-frame</id>
+        <title>Unreal Game Thread Frame</title>
+        <subsystem>"com.epicgames.namedevents"</subsystem>
+        <category>"PointsOfInterest"</category>
+        <name>"NamedEvent"</name>
+        <start-pattern>
+            <message>?label&amp;:(eq ?label "FEngineLoop::Tick")</message>
+            <thread>?thread</thread>
+        </start-pattern>
+        <column>
+            <mnemonic>event</mnemonic>
+            <title>Event</title>
+            <type>string</type>
+            <expression>?label</expression>
+        </column>
+        <column>
+            <mnemonic>thread</mnemonic>
+            <title>Thread</title>
+            <type>thread</type>
+            <expression>?thread</expression>
+        </column>
+    </os-signpost-interval-schema>
+
+    <!-- Render thread frames: the scene renderer's Render, one per view
+         family per frame (deferred or mobile renderer). -->
+    <os-signpost-interval-schema>
+        <id>unreal-render-frame</id>
+        <title>Unreal Render Thread Frame</title>
+        <subsystem>"com.epicgames.namedevents"</subsystem>
+        <category>"PointsOfInterest"</category>
+        <name>"NamedEvent"</name>
+        <start-pattern>
+            <message>?label&amp;"FDeferredShadingSceneRenderer_Render"|"FMobileSceneRenderer_Render"</message>
+            <thread>?thread</thread>
+        </start-pattern>
+        <column>
+            <mnemonic>event</mnemonic>
+            <title>Event</title>
+            <type>string</type>
+            <expression>?label</expression>
+        </column>
+        <column>
+            <mnemonic>thread</mnemonic>
+            <title>Thread</title>
+            <type>thread</type>
+            <expression>?thread</expression>
+        </column>
+    </os-signpost-interval-schema>
+
+    <!-- MARK: Instruments -->
+
+    <instrument>
+        <id>com.chapterists.salvage.unreal-signposts.frames</id>
+        <title>Unreal Frames</title>
+        <category>Behavior</category>
+        <purpose>Shows Unreal's frames on the game thread (FEngineLoop::Tick) and the render thread (the scene renderer's Render), labelled with how long each took.</purpose>
+        <icon>Generic</icon>
+
+        <create-table>
+            <id>unreal-game-frame-table</id>
+            <schema-ref>unreal-game-frame</schema-ref>
+        </create-table>
+        <create-table>
+            <id>unreal-render-frame-table</id>
+            <schema-ref>unreal-render-frame</schema-ref>
+        </create-table>
+
+        <graph>
+            <title>Frames</title>
+            <lane>
+                <title>Game Thread</title>
+                <table-ref>unreal-game-frame-table</table-ref>
+                <plot>
+                    <value-from>duration</value-from>
+                </plot>
+            </lane>
+            <lane>
+                <title>Render Thread</title>
+                <table-ref>unreal-render-frame-table</table-ref>
+                <plot>
+                    <value-from>duration</value-from>
+                </plot>
+            </lane>
+        </graph>
+
+        <list>
+            <title>Game Thread Frames</title>
+            <table-ref>unreal-game-frame-table</table-ref>
+            <column>start</column>
+            <column>duration</column>
+            <column>thread</column>
+        </list>
+        <list>
+            <title>Render Thread Frames</title>
+            <table-ref>unreal-render-frame-table</table-ref>
+            <column>start</column>
+            <column>duration</column>
+            <column>event</column>
+            <column>thread</column>
+        </list>
+        <aggregation>
+            <title>Summary: Game Thread Frames</title>
+            <table-ref>unreal-game-frame-table</table-ref>
+            <column><count/></column>
+            <column><average>duration</average></column>
+            <column><min>duration</min></column>
+            <column><max>duration</max></column>
+        </aggregation>
+    </instrument>
+
+    <instrument>
+        <id>com.chapterists.salvage.unreal-signposts.named-events</id>
+        <title>Unreal Named Events</title>
+        <category>Behavior</category>
+        <purpose>Shows every Unreal named event as an interval, one lane per thread (GameThread, RenderThread, RHIThread and the task workers), nested as the scopes were.</purpose>
+        <icon>Generic</icon>
+
+        <create-table>
+            <id>unreal-named-event-table</id>
+            <schema-ref>unreal-named-event</schema-ref>
+            <attribute>
+                <name>layout-scope</name>
+                <string>thread</string>
+            </attribute>
+        </create-table>
+
+        <graph>
+            <title>Named Events</title>
+            <lane>
+                <title>Named Events</title>
+                <table-ref>unreal-named-event-table</table-ref>
+                <plot-template>
+                    <instance-by>thread</instance-by>
+                    <label-format>%s</label-format>
+                    <value-from>event</value-from>
+                    <label-from>event</label-from>
+                </plot-template>
+            </lane>
+        </graph>
+
+        <aggregation>
+            <title>Summary: Events by Thread</title>
+            <table-ref>unreal-named-event-table</table-ref>
+            <hierarchy>
+                <level><column>thread</column></level>
+                <level><column>event</column></level>
+            </hierarchy>
+            <column><count/></column>
+            <column><sum>duration</sum></column>
+            <column><average>duration</average></column>
+            <column><max>duration</max></column>
+        </aggregation>
+        <list>
+            <title>Events</title>
+            <table-ref>unreal-named-event-table</table-ref>
+            <column>start</column>
+            <column>duration</column>
+            <column>thread</column>
+            <column>event</column>
+        </list>
+    </instrument>
+</package>
