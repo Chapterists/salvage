@@ -29,9 +29,13 @@ const verdicts: [string, string, string][] = [
 >
   <div class="section">
     <h2>Usage</h2>
-    <pre><code>salvage refit scan [PATH]... [--project &lt;PATH&gt;] [--engine-plugins [--engine &lt;PATH&gt;]] [--details] [--all] [--json]
+    <pre><code>salvage refit scan [PATH]... [--project &lt;PATH&gt;] [--details] [--all]
+                   [--json]
+salvage refit scan --engine-plugins [--engine &lt;PATH&gt;] [--details]
+                   [--all] [--json]
 salvage refit patch &lt;PLUGIN&gt; [--project &lt;PATH&gt;] [--dry-run] [--undo]
-salvage refit build &lt;PLUGIN&gt; [--engine &lt;PATH&gt;] [--out &lt;DIR&gt;] [--install] [--json]
+salvage refit build &lt;PLUGIN&gt; [--engine &lt;PATH&gt;] [--out &lt;DIR&gt;] [--install]
+                    [--json]
 salvage refit check &lt;PACKAGE&gt; [--log &lt;FILE&gt;] [--json]</code></pre>
 
     <h2>Description</h2>

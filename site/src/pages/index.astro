@@ -85,7 +85,7 @@ const benchmarks = [
         <li><a href={`${blob}/docs/benchmark-recipe.md`}>Capturing memory runs</a> for <code>soundings</code></li>
         <li><a href={`${blob}/crates/salvage/lldb/README.md`}>LLDB formatters</a></li>
         <li>
-          Benchmarks:
+          Benchmarks:{" "}
           {benchmarks.map((b, i) => (
             <>{i > 0 && ", "}<a href={b.href}><code>{b.cmd}</code> {b.title}</a></>
           ))}
