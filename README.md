@@ -90,6 +90,16 @@ Run `salvage <command> --help` for the options of each command.
 
 Commands that need an engine use the project's engine association, then the Epic Games Launcher's installs, then the default install folder. On Linux, only source builds registered in `~/.config/Epic/UnrealEngine/Install.ini` are found. To choose an engine, pass `--engine <path>` (the folder that contains `Engine/`) or set `SALVAGE_ENGINE`.
 
+## Instruments package
+
+[crates/salvage/instruments](crates/salvage/instruments/README.md) contains an Instruments package that shows Unreal's os_signpost named events as game and render thread frames and per-thread lanes. Build it with:
+
+```sh
+xcrun instrumentbuilder -i crates/salvage/instruments/UnrealSignposts.instrpkg -o UnrealSignposts.instrdst
+```
+
+See [Recording Unreal signposts](docs/instruments-unreal-signposts.md) for which builds emit signposts, how to enable them and how to record with `xctrace`.
+
 ## Documentation
 
 - Command reference: [salvage.chapterists.com](https://salvage.chapterists.com)
