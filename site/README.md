@@ -28,7 +28,7 @@ CI builds the site on every pull request that touches it (`.github/workflows/sit
 | `src/layouts/` | `Base.astro` (header, footer) and `Page.astro` (every page but the home page). |
 | `src/styles/global.css` | Colors, type and the shared styles. |
 | `public/fonts/` | Self-hosted fonts, each with its license. |
-| `public/images/chapterists.svg` | The Chapterists mark in the footer, from chapterists.com. Shown as is: don't recolor or crop it. |
+| `public/images/mark-ink.svg`, `public/images/signoff-ink.svg` | The Chapterists lighthouse (header) and the "From the desk of Chapterists" sign-off lockup (footer), from chapterists.com. Used as CSS masks in the page's ink. Never retype, rearrange or crop them. |
 | `public/_headers` | Security headers and caching, read by Cloudflare when the site is served. |
 | `public/_redirects` | Old addresses from the earlier site, sent to where their content lives now. |
 | `public/robots.txt`, `src/pages/sitemap.xml.ts` | For search engines. The sitemap lists every page except the 404. |
@@ -38,8 +38,8 @@ CI builds the site on every pull request that touches it (`.github/workflows/sit
 ## Design notes
 
 - **Few pages.** The home page and one page per command. Longer write-ups stay in `docs/` on GitHub and the site links to them.
-- **Colors:** one scheme in two modes, following the reader's system setting. Dark is paper text (`#F1ECE0`) on `#000B09`; light is ink (`#041613`) on paper (`#FAF6EC`). Secondary text is the text color at 72% and rules are at 15%. There is no accent color, and no theme toggle.
-- **Type:** Lora (SIL Open Font License) for reading, the system sans for headings, and IBM Plex Mono (SIL Open Font License) for commands and output. No text under 13 px.
-- **No decoration.** No illustrations, icons or logos apart from the small Chapterists mark in the footer.
+- **Colors:** dark only, as on chapterists.com: paper ink (`#F1ECE0`) on `#000B09`, at 100% for text, 86% for labels, 72% for secondary text, 50% for faint text and 15% for rules. Links are ink with a 1 px underline at 55% that goes full on hover. There is no accent color.
+- **Type:** Lora (SIL Open Font License) for reading and headings, 19 px on desktop and 18 px on phones, and IBM Plex Mono (SIL Open Font License) for commands and output. No text under 13 px.
+- **No decoration.** No illustrations or icons. The only marks are the lighthouse in the header and the sign-off at the foot of every page.
 - **Content-Security-Policy:** every page carries one in a `<meta>` tag, with hashes Astro works out at build time (`security.csp` in `astro.config.mjs`), and `public/_headers` adds `frame-ancestors`. Scripts, styles, fonts and images all have to come from the site itself.
 - **Copy:** plain and specific, one idea per sentence, sentence case, American spelling, no em dashes. Never describe something as available before it ships.

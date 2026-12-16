@@ -1,12 +1,11 @@
 /*
  * The whole site's styles, apart from a few page-specific ones.
  *
- * One color scheme in two modes, following the reader's system setting: paper
- * text on a near-black ground, or ink on paper. Secondary text is the text
- * color at 72% and rules are the text color at 15%. There is no accent color.
+ * Dark only: paper ink (#F1ECE0) on #000B09, at 100% for text, 86% for
+ * labels, 72% for secondary text, 50% for faint text and 15% for rules.
  *
- * Type: Lora for reading, the system sans for headings and IBM Plex Mono for
- * commands and output. Lora and Plex Mono are self-hosted, each with its
+ * Type: Lora for reading and headings, IBM Plex Mono for commands and output.
+ * Nothing is set under 13 px. Lora and Plex Mono are self-hosted, each with its
  * license, in public/fonts/.
  */
 
@@ -48,33 +47,24 @@
 
 :root {
   color-scheme: dark;
-  /* Dark: paper text on a near-black ground. Text 16.9:1, secondary 8.8:1. */
+  /* Dark only, as on chapterists.com: paper ink on a near-black ground. Text
+     16.9:1, labels 12.6:1, secondary 8.8:1. No accent color. */
   --bg: #000b09;
   --fg: #f1ece0;
+  --fg-label: rgb(241 236 224 / 0.86);
   --fg-2: rgb(241 236 224 / 0.72);
+  --fg-faint: rgb(241 236 224 / 0.5);
+  --link-line: rgb(241 236 224 / 0.55);
   --rule: rgb(241 236 224 / 0.15);
   --code-bg: rgb(241 236 224 / 0.06);
   --code-bg-solid: #0f1916; /* --code-bg over --bg, as one color */
 
   --font-body: "Lora", Georgia, serif;
-  --font-head: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  --column: 46rem;
+  /* About 34em of body text, and wide enough for 80 columns of output. */
+  --column: 42rem;
   --gutter: clamp(1.25rem, 4vw, 2rem);
-}
-
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
-    /* Light: ink on paper. Text 17.2:1, secondary 7.2:1. */
-    --bg: #faf6ec;
-    --fg: #041613;
-    --fg-2: rgb(4 22 19 / 0.72);
-    --rule: rgb(4 22 19 / 0.15);
-    --code-bg: rgb(4 22 19 / 0.05);
-    --code-bg-solid: #eeebe1;
-  }
 }
 
 *,
@@ -93,8 +83,8 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
-  font-size: 1.0625rem;
-  line-height: 1.65;
+  font-size: 1.1875rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -106,11 +96,18 @@ svg {
 
 a {
   color: inherit;
+  text-decoration-line: underline;
   text-decoration-thickness: 1px;
+  text-decoration-color: var(--link-line);
   text-underline-offset: 0.2em;
 }
 a:hover {
-  text-decoration-thickness: 2px;
+  text-decoration-color: var(--fg);
+}
+@media (max-width: 600px) {
+  body {
+    font-size: 1.125rem;
+  }
 }
 
 :focus-visible {
@@ -134,8 +131,8 @@ a:hover {
 h1,
 h2,
 h3 {
-  font-family: var(--font-head);
-  font-weight: 650;
+  font-family: var(--font-body);
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -0.01em;
   text-wrap: balance;
@@ -185,7 +182,14 @@ kbd {
   padding: 0.1em 0.3em;
   border-radius: 3px;
   background: var(--code-bg);
-  overflow-wrap: anywhere;
+  /* Keep a flag or path in one piece, so --engine never splits after --. */
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  :not(pre) > code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 /* Hand-written commands wrap rather than scroll, so nothing is cut off on a
    phone. Terminal output keeps its columns and scrolls (Terminal.astro). */
@@ -227,9 +231,9 @@ td {
   border-bottom: 1px solid var(--rule);
 }
 thead th {
-  font-family: var(--font-head);
   font-weight: 600;
   font-size: 0.875rem;
+  color: var(--fg-label);
   border-bottom-color: var(--fg-2);
 }
 tbody th {

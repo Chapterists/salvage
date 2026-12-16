@@ -30,8 +30,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#000b09" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#faf6ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#000b09" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Salvage" />
     <meta property="og:title" content={fullTitle} />
@@ -58,7 +57,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     color: var(--bg);
     padding: 0.5rem 1rem;
     z-index: 10;
-    font-family: var(--font-head);
   }
   .skip:focus {
     top: 1rem;

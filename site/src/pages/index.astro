@@ -70,7 +70,7 @@ const writeups = [
 
       <h2 id="start">Start with doctor</h2>
       <p>
-        Run <code>salvage doctor</code> in your project's folder. It reads your setup and tells you what to fix. It
+        Run <code>salvage doctor</code> in your project's folder to see what to fix. It only reads your setup and
         changes nothing. This is the output from a 16 GB M4 Mac with Unreal Engine 5.8.4.
       </p>
       <Terminal command="salvage doctor" output={doctor} />
@@ -86,8 +86,8 @@ const writeups = [
             {commands.map((c) => (
               <tr>
                 <th scope="row"><a href={`/docs/${c.name}/`}><code>salvage {c.name}</code></a></th>
-                <td>{c.what}</td>
-                <td class="changes">{c.changes}</td>
+                <td set:html={c.what.replace(/(--\w+|DEVELOPER_DIR|~\/\.lldbinit)/g, "<code>$1</code>")} />
+                <td class="changes" set:html={c.changes.replace(/(~\/\.lldbinit)/g, "<code>$1</code>")} />
               </tr>
             ))}
           </tbody>
@@ -134,7 +134,8 @@ const writeups = [
     margin: 0;
   }
   .intro {
-    font-size: 1.3125rem;
+    font-size: 1.375rem;
+    font-style: italic;
     line-height: 1.5;
     margin: 1rem 0 0;
   }
