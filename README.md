@@ -98,7 +98,7 @@ Commands that need an engine use the project's engine association, then the Epic
 xcrun instrumentbuilder -i crates/salvage/instruments/UnrealSignposts.instrpkg -o UnrealSignposts.instrdst
 ```
 
-See [Recording Unreal signposts](docs/instruments-unreal-signposts.md) for which builds emit signposts, how to enable them and how to record with `xctrace`.
+See [Unreal's signposts in Instruments](docs/instruments-unreal-signposts.md) for which builds emit signposts, how to enable them and how to record with `xctrace`.
 
 ## Documentation
 
