@@ -10,6 +10,20 @@ It is free and open source, under the MIT license.
 - **Website:** [salvage.chapterists.com](https://salvage.chapterists.com)
 - **Releases:** [github.com/Chapterists/salvage/releases](https://github.com/Chapterists/salvage/releases)
 
+## Features
+
+- Checks the machine and engine setup, including Xcode, the Metal Toolchain, disk space and memory, and prints a fix for each problem.
+- Compares each installed Xcode with the engine's supported range and Epic's recommendations, and prints the `DEVELOPER_DIR` that pins one per build.
+- Installs LLDB formatters that show `FString`, `TArray`, `TSharedPtr` and other Unreal types as values in Xcode and LLDB.
+- Generates a compile database and clangd config for a C++ project, for VS Code, Neovim or any editor that supports clangd.
+- Symbolicates Unreal crash folders and macOS crash reports offline, matching each binary by UUID, and groups repeat crashes by signature.
+- Finds what keeps a Windows-only plugin from building on macOS, adds Mac to its platform lists, and rebuilds and verifies it.
+- Reports where memory goes from a memreport or LLM CSV, compares two captures, and can fail a CI run that exceeds a target machine size.
+- Writes memory settings for 8, 12 and 16 GB machines into a project's config, with the reason for each value, and removes them with `--undo`.
+- Includes an [Instruments package](crates/salvage/instruments/README.md) that shows Unreal's signposts as game and render thread frames and per-thread lanes.
+- Prints JSON from `doctor`, `xcode`, `crash`, `refit` and `soundings` for use in scripts.
+- Ships as a single binary for macOS, Windows and Linux.
+
 ## Installation
 
 ### Prebuilt binaries
