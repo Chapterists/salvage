@@ -5,20 +5,20 @@
 const version = "0.1.0";
 const tag = `cli-v${version}`;
 const release = `https://github.com/Chapterists/salvage/releases/tag/${tag}`;
-const download = `https://github.com/Chapterists/salvage/releases/download/${tag}`;
 const mac = `salvage-${version}-macos-universal`;
 ---
 <p>
   Download salvage {version} from the <a href={release}>release page</a>. On a Mac, this downloads the universal
   binary, checks it against <code>SHA256SUMS</code> and puts it in <code>~/.local/bin</code>:
 </p>
-<pre><code>curl -LO {download}/{mac}.tar.gz
-curl -LO {download}/SHA256SUMS
+<pre><code>{`base=https://github.com/Chapterists/salvage/releases/download/${tag}
+curl -LO $base/${mac}.tar.gz
+curl -LO $base/SHA256SUMS
 shasum -a 256 -c SHA256SUMS --ignore-missing
-tar xzf {mac}.tar.gz
+tar xzf ${mac}.tar.gz
 mkdir -p ~/.local/bin
-mv {mac}/salvage ~/.local/bin/
-salvage --version</code></pre>
+mv ${mac}/salvage ~/.local/bin/
+`}salvage --version</code></pre>
 <p>
   If your shell can't find <code>salvage</code>, add <code>export PATH="$HOME/.local/bin:$PATH"</code> to <code>~/.zshrc</code> and open a new terminal.
 </p>
