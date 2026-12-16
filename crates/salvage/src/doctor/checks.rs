@@ -59,11 +59,7 @@ fn engine_install(ctx: &Context) -> Check {
                 "Point doctor at one with --engine <path> (or set SALVAGE_ENGINE).",
             ));
     };
-    let kind = if engine.installed_build {
-        "Launcher build"
-    } else {
-        "source build"
-    };
+    let kind = engine.kind();
     check
         .pass(format!("{}, {kind}", engine.label()))
         .detail(format!(

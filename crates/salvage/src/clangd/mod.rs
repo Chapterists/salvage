@@ -38,6 +38,20 @@ pub(crate) const SKIP_DIRS: [&str; 8] = [
 ];
 
 /// The UnrealBuildTool platform name for the machine we're on.
+/// UnrealBuildTool's exit code for "ConflictingInstance": another
+/// UnrealBuildTool is already running.
+pub const UBT_CONFLICTING_INSTANCE: i32 = 10;
+
+/// A hint for an UnrealBuildTool exit code that has a known, fixable cause.
+pub fn ubt_exit_hint(code: Option<i32>) -> Option<&'static str> {
+    match code? {
+        UBT_CONFLICTING_INSTANCE => Some(
+            "Another UnrealBuildTool is running (exit code 10, ConflictingInstance), perhaps a build from the editor or an IDE. Wait for it to finish, or stop it, then run salvage clangd again.",
+        ),
+        _ => None,
+    }
+}
+
 pub fn host_platform(os: Os) -> Option<&'static str> {
     match os {
         Os::Macos => Some("Mac"),

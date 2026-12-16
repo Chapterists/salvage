@@ -39,6 +39,8 @@ salvage doctor --project ~/Projects/MyGame
 salvage doctor --json
 ```
 
+Every command that needs an engine finds it on its own on macOS and Windows: the project's engine association, then the Epic Games Launcher's installs, then the default install folder. Linux has no Launcher, so there Salvage only finds a source build that the project's `EngineAssociation` names in `~/.config/Epic/UnrealEngine/Install.ini`. Otherwise, pass `--engine <path>` (the folder containing `Engine/`) or set it once with `export SALVAGE_ENGINE=/path/to/UE_5.8`. `salvage refit build` runs on macOS only, because BuildPlugin builds for the machine it runs on.
+
 **`salvage crash`** symbolicates Unreal crashes on a Mac, offline. Give it an Unreal crash folder (`Saved/Crashes/<id>`), a macOS `.ips` report from `~/Library/Logs/DiagnosticReports`, a `.crash` file, or a project (its newest crash). It matches every image in the report to a dSYM or binary by UUID (Spotlight's dSYM index, the paths in the report, the engine and the project), runs `atos` for function, file and line, and says plainly which images have no symbols and why: a binary from a different build, or nothing on this machine. It also works around two gaps in what Unreal writes on a Mac: its crash report marks Unreal's own crash-handling thread as the one that crashed, and its symbolized call stack drops the frames it couldn't name, which are often your game's own. `--all-threads` shows every thread. Each crash gets a signature from its top frames in your own modules, skipping the engine's assert and crash plumbing, and `salvage crash list` groups a project's crashes by it, with counts and dates. **Nothing is uploaded**: it only reads files on this machine.
 
 ```sh

@@ -20,6 +20,7 @@
     "root": "/Users/Shared/Epic Games/UE_5.8",
     "version": "5.8.4",
     "installed_build": true,
+    "source_commit": false,
     "found_by": "launcher"
   },
   "project": null,
