@@ -1,52 +1,43 @@
 ---
-// Inner pages: a title band above the waterline, the page below it.
+// Every page but the home page: a title, an optional one-line summary, then
+// the page.
 import Base from "./Base.astro";
-import Waterline from "../components/Waterline.astro";
 
 interface Props {
   title: string;
-  dek?: string;
+  summary?: string;
   description?: string;
-  /** A smaller title, for long ones such as chart names. */
-  compact?: boolean;
+  /** Set the title in the code face, for a command's name. */
+  command?: boolean;
   noindex?: boolean;
 }
-const { title, dek, description, compact = false, noindex = false } = Astro.props;
+const { title, summary, description, command = false, noindex = false } = Astro.props;
 ---
-<Base title={title} description={description ?? dek} noindex={noindex}>
-  <section class="band">
-    <div class="wrap">
-      <h1 class:list={["hull", { compact }]}>{title}</h1>
-      {dek && <p class="dek">{dek}</p>}
+<Base title={title} description={description ?? summary} noindex={noindex}>
+  <div class="wrap">
+    <h1 class:list={{ command }}>{title}</h1>
+    {summary && <p class="summary">{summary}</p>}
+    <div class="prose body">
+      <slot />
     </div>
-  </section>
-  <Waterline above="var(--night-sea)" below="var(--ground)" shape="angle" stripe="var(--antifouling)" height="clamp(2rem, 0.5rem + 4vw, 4.5rem)" />
-  <div class="wrap body">
-    <slot />
   </div>
 </Base>
 <style>
-  .band {
-    background: var(--night-sea);
-    color: var(--foam);
-    padding-block: var(--s-7) var(--s-4);
-  }
   h1 {
-    font-size: var(--step-5);
+    font-size: clamp(1.9rem, 1.4rem + 2vw, 2.5rem);
     margin: 0;
   }
-  h1.compact {
-    font-size: var(--step-4);
-    max-width: 18ch;
+  h1.command {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    letter-spacing: 0;
   }
-  .dek {
-    font-size: var(--step-1);
-    line-height: 1.45;
-    color: var(--steel);
-    max-width: 38rem;
-    margin: var(--s-4) 0 0;
+  .summary {
+    font-size: 1.1875rem;
+    color: var(--fg-2);
+    margin: 0.75rem 0 0;
   }
   .body {
-    padding-block: var(--s-6) var(--s-9);
+    margin-top: 2rem;
   }
 </style>

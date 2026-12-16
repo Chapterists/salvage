@@ -1,14 +1,12 @@
 // The first sounding: salvage trim on Epic's Third Person template, on an
 // Apple M4 Mac with 16 GB. Every number here is copied from
 // docs/soundings/trim-third-person-m4-16gb.md, the write-up of the runs. If a
-// number changes there, change it here; the site's pages all read it from this
-// file.
+// number changes there, change it here; the site's pages read it from this file.
 //
 // Memory is in MB of 1024 x 1024 bytes, as Unreal's memreport and salvage
 // soundings report it, so 1 GB here is 1024 MB.
 
-export const SOUNDING_HREF = "/soundings/trim-third-person-m4-16gb/";
-export const SOUNDING_DOC =
+export const SOUNDING_HREF =
   "https://github.com/Chapterists/salvage/blob/main/docs/soundings/trim-third-person-m4-16gb.md";
 
 export type Config = {

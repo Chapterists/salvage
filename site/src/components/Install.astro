@@ -1,0 +1,18 @@
+---
+// How to get the salvage command. This is the one place on the site that says
+// how to install it: when there's a release, change it here (and in the
+// README's "Get it" section). Releases are per tool; this command's are
+// tagged cli-v*.
+---
+<p>
+  There is no release yet, so you build <code>salvage</code> from source. You need Git and a stable Rust toolchain. <a href="https://rustup.rs">rustup.rs</a> installs one.
+</p>
+<pre><code>git clone https://github.com/Chapterists/salvage.git
+cd salvage
+cargo install --locked --path crates/salvage</code></pre>
+<p>
+  That puts <code>salvage</code> in <code>~/.cargo/bin</code>. To try it without installing, run <code>cargo run -p salvage -- doctor</code> in the repository.
+</p>
+<p>
+  To remove it, first run <code>salvage lldb uninstall</code> if you installed the debugger formatters. Then run <code>cargo uninstall salvage</code>.
+</p>
