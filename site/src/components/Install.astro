@@ -1,18 +1,48 @@
 ---
 // How to get the salvage command. This is the one place on the site that says
-// how to install it: when there's a release, change it here (and in the
-// README's "Get it" section). Releases are per tool; this command's are
-// tagged cli-v*.
+// how to install it: change it (and the README's "Get it" section) with each
+// release. Releases are per tool; this command's are tagged cli-v*.
+const version = "0.1.0";
+const tag = `cli-v${version}`;
+const release = `https://github.com/Chapterists/salvage/releases/tag/${tag}`;
+const download = `https://github.com/Chapterists/salvage/releases/download/${tag}`;
+const mac = `salvage-${version}-macos-universal`;
 ---
 <p>
-  There is no release yet, so you build <code>salvage</code> from source. You need Git and a stable Rust toolchain. <a href="https://rustup.rs">rustup.rs</a> installs one.
+  Download salvage {version} from the <a href={release}>release page</a>. On a Mac, this downloads the universal
+  binary, checks it against <code>SHA256SUMS</code> and puts it in <code>~/.local/bin</code>:
+</p>
+<pre><code>curl -LO {download}/{mac}.tar.gz
+curl -LO {download}/SHA256SUMS
+shasum -a 256 -c SHA256SUMS --ignore-missing
+tar xzf {mac}.tar.gz
+mkdir -p ~/.local/bin
+mv {mac}/salvage ~/.local/bin/
+salvage --version</code></pre>
+<p>
+  If your shell can't find <code>salvage</code>, add <code>export PATH="$HOME/.local/bin:$PATH"</code> to <code>~/.zshrc</code> and open a new terminal.
+</p>
+<p>
+  The macOS binary isn't signed or notarized yet. Downloads made with <code>curl</code> run as they are. If you
+  downloaded it in a browser, run <code>xattr -d com.apple.quarantine ~/.local/bin/salvage</code> once.
+</p>
+<p>
+  The <a href={release}>release page</a> also has archives for Windows x86_64 and Linux x86_64. Check them against
+  the same <code>SHA256SUMS</code>.
+</p>
+
+<h3>Build from source</h3>
+<p>
+  You need Git and a stable Rust toolchain. <a href="https://rustup.rs">rustup.rs</a> installs one.
 </p>
 <pre><code>git clone https://github.com/Chapterists/salvage.git
 cd salvage
 cargo install --locked --path crates/salvage</code></pre>
 <p>
-  That puts <code>salvage</code> in <code>~/.cargo/bin</code>. To try it without installing, run <code>cargo run -p salvage -- doctor</code> in the repository.
+  That puts <code>salvage</code> in <code>~/.cargo/bin</code>.
 </p>
+
+<h3>Remove it</h3>
 <p>
-  To remove it, first run <code>salvage lldb uninstall</code> if you installed the debugger formatters. Then run <code>cargo uninstall salvage</code>.
+  First run <code>salvage lldb uninstall</code> if you installed the debugger formatters. Then delete the binary, or run <code>cargo uninstall salvage</code> if you built it from source.
 </p>

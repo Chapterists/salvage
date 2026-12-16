@@ -98,6 +98,9 @@ const writeups = [
         Epic Games Launcher's installs, then the default install folder. Otherwise, pass <code>--engine</code> with the
         folder that contains <code>Engine/</code>, or set <code>SALVAGE_ENGINE</code> once.
       </p>
+      <p>
+        Linux has no Launcher. There, salvage only finds a source build that the project's engine association names in <code>~/.config/Epic/UnrealEngine/Install.ini</code>. Otherwise, pass <code>--engine</code> or set <code>SALVAGE_ENGINE</code>.
+      </p>
 
       <h2 id="limits">What to expect</h2>
       <p>
@@ -105,9 +108,7 @@ const writeups = [
         page says what it has been tried on.
       </p>
       <p>
-        It also builds on Windows and Linux. There, doctor runs the 6 checks that aren't Mac-specific. The trim tiers and
-        clangd are covered there by unit tests only. <code>crash</code>, <code>xcode</code> and <code>refit build</code>
-        need a Mac.
+        It also runs on Windows and Linux. There, doctor runs the 6 checks that aren't Mac-specific. On Linux it has been run against Unreal Engine 5.9 built from source. The trim tiers and clangd are covered on Windows and Linux by unit tests only. <code>crash</code>, <code>xcode</code> and <code>refit build</code> need a Mac.
       </p>
       <p>
         <code>doctor</code> and <code>soundings</code> measure. They don't save memory by themselves. <code>trim</code>

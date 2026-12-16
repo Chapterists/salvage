@@ -133,6 +133,10 @@ const verdicts: [string, string, string][] = [
 
     <h2>3. Build</h2>
     <p>
+      <code>build</code> runs on macOS only, because BuildPlugin builds for the machine it runs on. Elsewhere it stops
+      with a message saying so. <code>scan</code>, <code>patch</code> and <code>check</code> work on any platform.
+    </p>
+    <p>
       <code>salvage refit build</code> runs Unreal's BuildPlugin for Mac, then checks the result. That check is the
       point. A plugin whose lists leave Mac out "builds" on a Mac in under a second, prints <code>BUILD
       SUCCESSFUL</code>, and compiles nothing. Here's the unpatched PSDImporter:
