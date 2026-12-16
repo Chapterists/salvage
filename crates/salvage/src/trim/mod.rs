@@ -236,10 +236,10 @@ fn platform_engine(target_section: &str) -> String {
     text.push_str("; 10 to 13 GB: the 12 GB tier. Anything below is the 8 GB tier.\nSmallerMemoryBucket_MinGB=10\n");
     text.push_str(&format!("\n[{target_section}]\n"));
     text.push_str(
-        "; Audio stream cache: 32 MB instead of 64 MB. It holds compressed chunks of streamed sounds,\n\
-         ; and half the size still keeps several seconds of many streams resident. Raise it if\n\
-         ; streamed audio stutters. It's set per platform, not per tier, so it applies on every\n\
-         ; machine, including those over 16 GB that get no tier.\n\
+        "; Audio stream cache: 32 MB instead of 64 MB. The cache stores compressed chunks of\n\
+         ; streamed sounds. At half the size it still keeps several seconds of many streams\n\
+         ; resident. Raise it if streamed audio stutters. This is a platform setting, so it\n\
+         ; applies to every machine, including those over 16 GB that get no tier.\n\
          ; Epic's docs: https://dev.epicgames.com/documentation/en-us/unreal-engine/an-overview-of-audio-stream-caching-in-unreal-engine\n\
          CacheSizeKB=32768\n",
     );
